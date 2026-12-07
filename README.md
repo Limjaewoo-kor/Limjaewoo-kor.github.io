@@ -1,1 +1,14 @@
-# Limjaewoo-kor.github.io
+# 임재우의 작업노트
+
+[limjaewoo-kor.github.io](https://limjaewoo-kor.github.io/)의 정적 사이트입니다.
+
+```text
+홈
+├── 프로젝트 → ARGUS → 검색·인용·검증 흐름
+├── 노트 → NOESIS → 소라게 사고실험과 비교 실험 구상
+└── 소개 → 기존 이력서
+```
+
+홈은 ARGUS와 NOESIS가 다루는 질문을 민트와 앰버 카드로 보여줍니다. 작은 화면에서는 두 카드가 세로로 놓입니다. 기존 이력서는 `resume.html`에 있습니다.
+
+별도 빌드 없이 저장소 루트에서 `python -m http.server 8000`을 실행해 브라우저로 확인할 수 있습니다.
