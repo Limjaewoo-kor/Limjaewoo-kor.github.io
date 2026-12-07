@@ -20,6 +20,7 @@
 .career-card h3 { margin-bottom: .25rem; font-size: clamp(1.23rem, 2.5vw, 1.65rem); letter-spacing: -.035em; }
 .career-card h4 { margin: 0 0 .2rem; font-size: 1rem; }
 .career-card p, .career-card li, .career-stack dd { color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+.career-card p + p:not(.career-role), .career-card h4 + p + p { margin-top: .55rem; }
 .career-card p.career-role, .career-role { color: var(--mint); font-size: .83rem; font-weight: 700; }
 .career-card h3 + .career-role { margin-bottom: .6rem; }
 .career-card ul { margin: .65rem 0 0; padding-inline-start: 1.2rem; }
