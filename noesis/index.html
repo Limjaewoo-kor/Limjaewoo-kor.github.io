@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOESIS · 탐사 지도</title>
+<style>
+  :root { color-scheme: light; --ink:#252322; --muted:#66625d; --paper:#f6f4ee; --surface:#fffefa; --line:#e5e0d7; --purple:#573a72; --soft:#efe7f5; --green:#356252; --green-bg:#e8f1e8; --amber:#78521f; --amber-bg:#f7edda; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 'Pretendard','Malgun Gothic',system-ui,sans-serif; word-break:keep-all; }
+  button,input,textarea,select { font:inherit; }
+  button { cursor:pointer; }
+  button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid #a687be; outline-offset:3px; }
+  [hidden] { display:none !important; }
+  .shell { max-width:1570px; margin:auto; padding:0 clamp(16px,3vw,48px) 38px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:75px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:11px; font:600 24px Georgia,serif; letter-spacing:.12em; }
+  .brand-mark { display:grid; place-items:center; width:34px; height:34px; background:var(--purple); color:white; border-radius:50%; font:19px Georgia,serif; letter-spacing:0; }
+  h1,h2,h3,p { margin:0; }
+  h1 { font-size:clamp(32px,3.4vw,52px); line-height:1.14; letter-spacing:-.09em; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:9px; min-height:42px; padding:8px 14px; background:var(--surface); color:var(--ink); font-weight:650; white-space:nowrap; }
+  .btn:hover { border-color:#a28ab5; }
+  .primary { background:var(--purple); color:white; border-color:var(--purple); }
+  .primary:hover { background:#452d5b; }
+  .layout { display:grid; grid-template-columns:minmax(175px,.75fr) minmax(390px,2.4fr) minmax(255px,1.12fr); gap:16px; align-items:start; }
+  .panel { min-width:0; border:1px solid var(--line); background:var(--surface); border-radius:16px; }
+  .thread { display:block; text-align:left; width:100%; border:0; border-radius:9px; padding:10px 9px; background:transparent; color:var(--ink); }
+  .thread + .thread { margin-top:4px; }
+  .thread:hover,.thread[aria-pressed="true"] { background:var(--soft); }
+  .thread span { display:block; margin-bottom:3px; color:var(--muted); font-size:12px; }
+  .thread strong { display:block; font-size:14px; overflow-wrap:anywhere; }
+  .map-header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:15px 17px; border-bottom:1px solid var(--line); }
+  .map-header h2 { font-size:15px; overflow-wrap:anywhere; }
+  .switch { display:flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--paper); }
+  .switch button { background:transparent; border:1px solid transparent; border-radius:6px; color:var(--muted); padding:4px 9px; font-size:13px; }
+  .switch button[aria-pressed="true"] { background:var(--surface); border-color:var(--line); color:var(--purple); font-weight:bold; }
+  .map { position:relative; height:470px; isolation:isolate; overflow:hidden; background:radial-gradient(circle,#e6e0d6 1px,transparent 1.4px) 0 0/18px 18px,#fbfaf6; }
+  #edges { position:absolute; width:100%; height:100%; inset:0; pointer-events:none; }
+  .edge { stroke:#baacbd; stroke-width:1.6; vector-effect:non-scaling-stroke; fill:none; }
+  .edge.open { stroke:#987948; stroke-dasharray:5 6; }
+  .node { position:absolute; transform:translate(-50%,-50%); width:min(27%,155px); padding:10px 8px; border:1px solid #ded3e4; background:var(--surface); border-radius:11px; box-shadow:0 2px 8px #4532520b; color:var(--ink); line-height:1.35; font-weight:700; font-size:14px; text-align:center; overflow-wrap:anywhere; }
+  .node:hover { border-color:var(--purple); }
+  .node .kind { display:block; color:var(--purple); font-size:11px; margin-bottom:5px; font-weight:650; }
+  .node .count { display:block; color:inherit; font-size:11px; font-weight:500; margin-top:5px; }
+  .node.evidence { border-color:#acccc0; background:var(--green-bg); }
+  .node.evidence .kind { color:var(--green); }
+  .node.open { border:1px dashed #bc9c66; background:var(--amber-bg); }
+  .node.open .kind { color:var(--amber); }
+  .node.major { width:min(30%,185px); padding:15px 9px; }
+  .node[aria-pressed="true"] { background:var(--purple); color:white; border-color:var(--purple); box-shadow:0 4px 14px #51356835; }
+  .node[aria-pressed="true"] .kind { color:#f0e3fa; }
+  .legend { display:flex; gap:10px 18px; flex-wrap:wrap; padding:12px 16px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .legend i { display:inline-block; width:12px; height:12px; border:1px solid #c7b6d2; border-radius:3px; background:var(--soft); }
+  .legend .observed { border-color:#acccc0; background:var(--green-bg); }
+  .legend .proposed { border:1px dashed #a88242; background:var(--amber-bg); }
+  .detail { padding:20px 18px; }
+  .detail h2 { font-size:clamp(20px,2vw,27px); line-height:1.27; letter-spacing:-.065em; margin:10px 0; }
+  .detail h3 { font-size:14px; margin-bottom:5px; }
+  .detail p { font-size:14px; color:var(--muted); overflow-wrap:anywhere; }
+  .tag { display:inline-block; padding:3px 8px; background:var(--soft); color:var(--purple); border-radius:6px; font-size:12px; font-weight:700; }
+  .detail section { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .detail .btn { margin-top:13px; width:100%; }
+  .jump { background:none; border:0; padding:0; text-align:left; color:var(--purple); text-decoration:underline; text-underline-offset:3px; font-weight:650; }
+  .list { padding:4px 16px 12px; }
+  .list button { display:block; width:100%; padding:12px 8px; text-align:left; background:transparent; color:var(--ink); border:0; border-bottom:1px solid var(--line); }
+  .list button[aria-pressed="true"] { color:var(--purple); background:var(--soft); }
+  .list span { display:block; color:var(--muted); font-size:12px; }
+  .contribution { border-bottom:1px solid var(--line); padding:8px 0; white-space:pre-wrap; }
+  dialog { padding:22px; width:min(440px,calc(100% - 30px)); color:var(--ink); border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+  dialog::backdrop { background:#25232277; }
+  dialog h2 { font-size:23px; letter-spacing:-.05em; }
+  dialog label { display:block; font-weight:650; margin:12px 0 4px; }
+  dialog textarea,dialog select { width:100%; border:1px solid #cfc6d2; border-radius:7px; background:var(--surface); color:var(--ink); padding:8px; }
+  dialog textarea { resize:vertical; }
+  dialog p { margin-top:8px; font-size:13px; color:var(--muted); }
+  .actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (max-width:690px) { .node { width:29%; font-size:12px; padding:8px 4px; } .node.major { width:33%; padding:11px 4px; } }
+
+  :root { --ink:#2b1d36; --muted:#63576b; --paper:#fffaf5; --surface:#fffdf9; --line:#eadde7; --purple:#482463; --soft:#f3e9fb; --green:#315846; --green-bg:#edfaeb; --amber:#865017; --amber-bg:#ffebd0; }
+  html { scroll-padding-top:18px; }
+  body { background:var(--paper); }
+  .shell { max-width:1400px; padding:0 clamp(16px,4.5vw,62px) 64px; }
+  header { min-height:75px; border:0; }
+  .brand { gap:8px; font-size:25px; letter-spacing:-.055em; }
+  .brand-mark { background:#ead9fc; color:var(--purple); border-radius:12px 12px 12px 3px; width:31px; height:31px; font-size:18px; }
+  .top-links { display:flex; align-items:center; gap:22px; }
+  .top-links a { text-decoration:none; color:var(--ink); font-size:14px; font-weight:650; }
+  .btn { gap:6px; border-radius:100px; min-height:46px; padding:10px 19px; }
+  .hero { position:relative; isolation:isolate; display:grid; grid-template-columns:53% 47%; overflow:hidden; min-height:392px; border-radius:36px; background:#efe1fd; }
+  .hero-copy { padding:clamp(33px,5vw,70px); z-index:1; align-self:center; }
+  .hero h1 { font-size:clamp(35px,4.8vw,69px); line-height:1.12; letter-spacing:-.09em; }
+  .hero h1 em { color:#6a3d87; font-style:normal; }
+  .hero p { color:#584165; margin:17px 0 26px; font-size:clamp(14px,1.4vw,17px); }
+  .hero-art { position:relative; min-width:0; background:radial-gradient(ellipse at 68% 66%,#edb0c3,transparent 65%),linear-gradient(146deg,#d1a3ec,#8251a5); }
+  .hero-art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 50%; }
+  .hero-art::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#efe1fd 0%,#efe1fd00 24%); pointer-events:none; }
+  .explorations { margin:33px 0 22px; }
+  .explorations h2 { margin-bottom:13px; font-size:25px; letter-spacing:-.065em; }
+  #threads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .thread,.thread + .thread { position:relative; margin:0; width:100%; min-height:96px; padding:15px 48px 15px 19px; border:1px solid transparent; border-radius:20px; }
+  .thread::after { content:'↗'; position:absolute; right:16px; top:50%; translate:0 -50%; display:grid; place-items:center; width:31px; height:31px; color:var(--purple); background:#fff9; border-radius:50%; }
+  .thread:hover,.thread[aria-pressed="true"] { border-color:#9a69b3; }
+  .thread[aria-pressed="true"]::after { color:#fff; background:var(--purple); }
+  .thread span { color:#695160; font-weight:600; }
+  .thread strong { font-size:clamp(14px,1.6vw,19px); letter-spacing:-.045em; }
+  .layout { grid-template-columns:minmax(0,1.9fr) minmax(245px,1fr); gap:15px; }
+  .panel { border-radius:26px; overflow:hidden; }
+  .map-header { padding:13px 19px; }
+  .map-header h2 { font-size:17px; letter-spacing:-.045em; }
+  .switch,.switch button { border-radius:100px; }
+  .map { height:460px; background:radial-gradient(ellipse at 48% 48%,#f0e3fa,transparent 59%),radial-gradient(ellipse at 91% 100%,#ffead9,transparent 56%),#fdf7ff; }
+  .edge { stroke:#aa85ba; }
+  .node { min-height:54px; border-color:#e9d8f0; border-radius:18px 18px 18px 5px; font-weight:600; box-shadow:0 4px 12px #56376a14; }
+  .node[aria-pressed="true"] { box-shadow:0 8px 20px #542c7540; }
+  .legend { padding:12px 18px; }
+  .detail { padding:22px; }
+  .detail h2 { font-size:clamp(22px,2.2vw,33px); }
+  .tag { border-radius:50px; }
+  .jump { display:inline-block; margin-top:6px; }
+  dialog { border-radius:24px; }
+  @media (max-width:710px) { .shell { padding:0 14px 34px; } header { min-height:58px; } .top-links { gap:10px; } .top-links a { font-size:13px; } .hero { grid-template-columns:1fr; border-radius:25px; min-height:0; } .hero-copy { padding:27px 23px 15px; } .hero p { margin:12px 0 17px; } .hero-art { min-height:210px; } .hero-art::after { background:linear-gradient(#efe1fd 0%,#efe1fd00 29%); } .explorations { margin-top:27px; } .layout { grid-template-columns:minmax(0,1fr); } #threads { gap:8px; } .thread,.thread + .thread { min-height:90px; padding:10px 31px 10px 11px; border-radius:16px; } .thread::after { width:23px; height:23px; right:5px; } .map { height:380px; } .map-header { padding:10px; } .map-header h2 { font-size:14px; } .panel { border-radius:20px; } }
+  .hero { grid-template-columns:57% 43%; min-height:320px; }
+  .hero-copy { padding:clamp(28px,4.2vw,58px); }
+  .hero h1 { font-size:clamp(35px,4.8vw,68px); }
+  .hero p { max-width:36ch; margin:14px 0 20px; }
+  .hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .hero-actions .secondary { background:#fff7; border-color:#b49bc6; text-decoration:none; color:var(--purple); }
+  .hero-actions .privacy-note { flex-basis:100%; font-size:12px; color:#624a73; }
+  .explorations { margin:25px 0 16px; }
+  .explorations h2 { font-size:22px; margin-bottom:9px; }
+  .thread,.thread + .thread { min-height:76px; padding-top:10px; padding-bottom:10px; }
+  .map-panel { background:#101831; border-color:#252f50; color:#f6f6ff; }
+  .map-header { border-color:#354264; }
+  .map-header p { margin-top:3px; font-size:12px; color:#bccbeb; }
+  .map-panel .switch { background:#202946; border-color:#465474; }
+  .map-panel .switch button { color:#e0ebff; }
+  .map-panel .switch button[aria-pressed="true"] { background:#dce9ff; border-color:#dce9ff; color:#192c52; }
+  .map { height:385px; background:radial-gradient(ellipse at 30% -25%,#396487 0%,transparent 59%),radial-gradient(ellipse at 69% 62%,#242151,transparent 59%),linear-gradient(155deg,#172946,#111329 70%); }
+  .edge { stroke:#96b8e6; stroke-width:1; opacity:.48; }
+  .edge.active { stroke:#c2e3fa; opacity:.83; }
+  .edge.open { stroke:#cfafff; stroke-dasharray:3 5; }
+  .edge.related { stroke:#8dbee0; stroke-dasharray:1 5; }
+  .sky-speck { fill:#d1e9ff; }
+  .node,.node.major,.node.evidence,.node.open,.node[aria-pressed="true"] { width:27%; min-height:44px; padding:18px 2px 3px; transform:translate(-50%,-18px); border:0; background:none; box-shadow:none; color:#edf3ff; text-shadow:0 1px 6px #080e28,0 1px 3px #080e28; }
+  .node strong { display:block; margin:2px auto 0; max-width:16ch; font-size:13px; }
+  .node .kind { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .node .count { margin-top:2px; color:#c8ffe2; }
+  .orb { position:absolute; left:50%; top:18px; translate:-50% -50%; width:10px; height:10px; border-radius:50%; background:#e0efff; box-shadow:0 0 4px #fff,0 0 12px #79bfff; transition:scale .16s ease,box-shadow .16s ease; }
+  .evidence .orb { background:#c4ffdf; box-shadow:0 0 5px #e5ffed,0 0 13px #7df3aa; }
+  .major .orb { width:15px; height:15px; }
+  .open .orb { background:#e6cfff; border:1px dashed #fbebff; box-shadow:0 0 8px #d18ffb; }
+  .node[aria-pressed="true"] strong { color:#fff; }
+  .node[aria-pressed="true"] .orb { outline:1px solid #c5e4ff; outline-offset:4px; box-shadow:0 0 5px #fff,0 0 19px 4px #80bff8; }
+  .node:hover .orb { scale:1.22; }
+  .map-panel .legend { border-color:#354264; color:#c9d4ee; }
+  .map-panel .legend i { width:8px; height:8px; border-radius:50%; border:0; background:#d9eaff; }
+  .map-panel .legend .observed { background:#b8f7d4; }
+  .map-panel .legend .proposed { border:1px dashed #e0c8f8; background:#d8b6f3; }
+  .map-panel .list button { color:#e8eeff; border-color:#364361; }
+  .map-panel .list button[aria-pressed="true"] { color:#fff; background:#2c3a60; }
+  .map-panel .list span { color:#bed0f2; }
+  .below-map { display:none; }
+  @media (max-width:710px) { .hero { grid-template-columns:1fr; min-height:0; } .hero-copy { padding:26px 20px 14px; } .hero-art { min-height:130px; } .hero-art img { object-position:center 57%; } .hero p { margin:10px 0 13px; } .hero-actions .btn { min-height:42px; padding:7px 12px; font-size:13px; } .map { height:348px; } .node strong { font-size:11px; } .below-map { display:inline-flex; min-height:40px; margin:0 13px 12px; color:#e7edff; border-color:#667390; background:#242f50; font-size:13px; } }
+  @media (prefers-reduced-motion:reduce) { .orb { transition:none; } }
+  .shell { max-width:1600px; }
+  .opening { display:flex; align-items:end; justify-content:space-between; gap:24px; padding:23px 0 21px; }
+  .opening h1 { font-size:clamp(35px,5vw,75px); }
+  .opening h1 em { color:#784ba0; font-style:normal; }
+  .opening p { margin-top:8px; color:var(--muted); }
+  .opening .hero-actions { justify-content:flex-end; flex:0 0 auto; }
+  .layout { grid-template-columns:minmax(0,2.6fr) minmax(255px,1fr); gap:0; align-items:stretch; border-radius:27px; overflow:hidden; border:1px solid #2c3456; background:#101831; box-shadow:0 17px 48px #21133e22; }
+  .layout .panel { border:0; border-radius:0; }
+  .map-panel { min-width:0; }
+  .map { height:clamp(440px,61vh,680px); position:relative; background:radial-gradient(ellipse at 42% -22%,#42809b 0%,transparent 54%),radial-gradient(ellipse at 76% 72%,#302351,transparent 64%),radial-gradient(ellipse at 7% 80%,#193f4b,transparent 55%),#10142c; }
+  #constellation { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+  #constellation:focus-visible { outline:2px solid #b6d5ff; outline-offset:-4px; }
+  .map-header { padding:14px 19px; background:#11182d; }
+  .map-header h2 { font-size:16px; }
+  .map-tools { position:absolute; right:13px; bottom:13px; display:flex; gap:5px; align-items:center; color:#e1eaff; background:#101830eb; border:1px solid #52658d; padding:5px 6px; border-radius:13px; }
+  .map-tools button { display:grid; place-items:center; min-width:36px; min-height:36px; border:0; border-radius:8px; color:#eff3ff; background:#2d3b60; font-size:18px; }
+  .map-tools button:hover { background:#48577f; }
+  .map-tools button:last-child { padding:0 8px; font-size:12px; }
+  #zoom-level { min-width:45px; text-align:center; font-size:12px; font-variant-numeric:tabular-nums; }
+  .detail { padding:clamp(17px,2.6vw,34px); background:#fff8f1; border-left:1px solid #e2d4e2; }
+  .detail h2 { font-size:clamp(23px,3vw,42px); line-height:1.18; }
+  .detail .secondary { border-color:#bfa3c7; color:var(--purple); }
+  .detail .secondary + .secondary { margin-top:7px; }
+  .detail button:disabled { cursor:default; opacity:.55; }
+  .neighbor { display:block; margin-top:5px; }
+  .details-links summary { color:var(--purple); cursor:pointer; font-size:14px; font-weight:650; }
+  .map-controls { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  #immersive-toggle { border:1px solid #64769a; border-radius:100px; padding:6px 10px; color:#eef2ff; background:#293654; font-size:12px; white-space:nowrap; }
+  body.immersive-mode { overflow:hidden; }
+  .layout.immersive { position:fixed; inset:0; z-index:5; border-radius:0; grid-template-rows:minmax(0,1fr); }
+  .immersive .map-panel { display:flex; flex-direction:column; }
+  .immersive .map { flex:1; height:auto; min-height:0; }
+  .immersive .detail { overflow:auto; }
+  .immersive #list-view { min-height:0; overflow:auto; }
+  .immersive .list { max-height:none; }
+  .list { max-height:clamp(440px,61vh,680px); overflow:auto; }
+  .list-controls { padding:12px 16px 0; }
+  .list-controls input { padding:8px 12px; border:1px solid #64749a; border-radius:9px; width:100%; color:#fff; background:#202a46; }
+  .explorations { margin-top:28px; }
+  @media (max-width:760px) { .opening { align-items:start; flex-direction:column; gap:13px; padding:14px 0 18px; } .opening .hero-actions { justify-content:flex-start; } .opening .hero-actions .btn { min-height:42px; padding:7px 12px; font-size:13px; } .layout { grid-template-columns:minmax(0,1fr); border-radius:20px; } .map { height:440px; } .map-header { padding:11px 12px; } .map-header h2 { font-size:14px; } .map-tools button { min-width:40px; min-height:40px; } .detail { border-left:0; } }
+  @media (max-width:760px) { .map-header { flex-wrap:wrap; } .map-controls { margin-left:auto; } .layout.immersive { display:block; overflow:auto; } .immersive .map { flex:none; height:65dvh; } }
+
+  :root { color-scheme:dark; --ink:#f2edfb; --muted:#b9b1c8; --paper:#0c0e19; --surface:#171a2b; --line:#36334e; --purple:#d1acff; --soft:#2c2240; }
+  body { background:radial-gradient(ellipse at 38% -120px,#221831 0,transparent 640px),var(--paper); }
+  .brand-mark { background:#392650; color:#edd9ff; }
+  .opening h1 em { color:#cc9fff; }
+  .primary { background:#c79af8; border-color:#c79af8; color:#21142f; }
+  .primary:hover { background:#e0beff; border-color:#e0beff; }
+  .hero-actions .secondary,.detail .secondary { background:#211a32; border-color:#654d80; color:#ead8ff; }
+  .layout { border-color:#343955; box-shadow:0 17px 48px #0506109c; }
+  .detail { background:#19172a; border-left-color:#3f3653; }
+  .tag { background:#3a2851; color:#e6c9ff; }
+  .thread { background:#231a31; border-color:#41304f; color:var(--ink); }
+  .thread:nth-child(even) { background:#1b2339; border-color:#39476a; }
+  .thread:hover,.thread[aria-pressed="true"] { background:#302242; border-color:#a47acb; }
+  .thread span { color:#cdbbd9; }
+  .thread::after { background:#39294d; color:#e4ccff; }
+  .thread[aria-pressed="true"]::after { background:#bd8ef0; color:#21142f; }
+  dialog { background:#19172a; color:var(--ink); border-color:#64527e; }
+  dialog::backdrop { background:#090813bd; }
+  dialog textarea,dialog select { background:#141425; border-color:#665679; color:var(--ink); }
+  .layout { grid-template-areas:'map record'; }
+  .map-panel { grid-area:map; }
+  .detail { grid-area:record; }
+  .invitation .tag { background:#30233f; color:#f0d6ff; }
+  .invitation h2 { font-size:clamp(24px,2.5vw,36px); margin-bottom:12px; }
+  .invitation .btn { margin-top:9px; }
+  .invitation .btn:first-of-type { margin-top:20px; }
+  .quick-ways { display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 0; }
+  .quick-ways button { flex:1 1 128px; border:1px solid #5e4b79; background:#27203a; color:#efe4ff; border-radius:12px; min-height:42px; padding:6px 9px; font-size:13px; }
+  .quick-ways button:hover { background:#3b2956; }
+  .flow { margin-top:17px; border-top:1px solid var(--line); padding-top:12px; }
+  .flow summary { color:#e1c3ff; cursor:pointer; font-weight:650; }
+  .flow p { margin-top:7px; }
+  .flow ol { margin:11px 0 0; padding-left:23px; }
+  .flow li + li { margin-top:10px; }
+  .flow .jump,.edge-description { font-size:13px; }
+  .edge-description { display:block; color:var(--muted); margin-bottom:6px; }
+  .source { margin-bottom:7px; color:#d8bcf3; font-size:12px; }
+  .next-actions[hidden] { display:none; }
+  .list-controls label { display:flex; gap:7px; align-items:center; font-size:13px; margin-top:8px; color:#e0d5ef; }
+  .list-controls input[type=checkbox] { width:auto; accent-color:#ceabf7; }
+  .saved-note { padding:8px 10px; border-radius:8px; color:#bde5ce; background:#20352e; margin:6px 0 0; font-size:13px; }
+  .private-map .map { background:radial-gradient(ellipse at 43% 24%,#232038,transparent 65%),#111321; }
+  .private-map .detail,#editor[data-mode="draft"] { background:#191a2b; }
+  .private-map .detail .tag { background:#2b2941; color:#d0c5e1; }
+  .private-map .detail .primary,#editor[data-mode="draft"] .primary { background:#38304d; border-color:#6b5b85; color:#f1eafa; }
+  .private-map .detail .primary:hover,#editor[data-mode="draft"] .primary:hover { background:#47395e; border-color:#937daf; }
+  .private-map .detail .secondary { border-color:#514663; background:#232036; color:#d8cbe8; }
+  #editor[data-mode="draft"] { border-color:#484158; }
+  #editor[data-mode="draft"] textarea,#editor[data-mode="draft"] select { background:#121320; border-color:#554c66; }
+  @media (max-width:760px) { .layout { grid-template-areas:'record' 'map'; } .detail { border-bottom:1px solid var(--line); } }
+  @media (max-width:760px) { .layout.immersive { display:flex; flex-direction:column; } .immersive .map-panel { order:-1; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>NOESIS</div><nav class="top-links" aria-label="이동"><a href="../noesis.html">탐구 노트</a><a href="#explorations">생각 둘러보기</a></nav></header>
+  <main>
+    <section class="opening" aria-labelledby="intro-title">
+      <div><h1 id="intro-title">요즘, 뭐가 <em>궁금해?</em></h1><p>누군가 남긴 질문에 네 경험 한 줄을 보태봐. 그 한 줄이 또 다른 사람의 시작이 될 수 있어.</p></div>
+      <div class="hero-actions"><button class="btn primary" id="new-exploration" type="button">내 질문 남기기 <span aria-hidden="true">✦</span></button><a class="btn secondary" id="try-example" href="#exploration-map">지도 둘러보기 <span aria-hidden="true">↓</span></a></div>
+    </section>
+    <div class="layout" id="exploration-map">
+      <article class="panel detail" aria-label="선택한 기록">
+        <div class="invitation" id="invitation">
+          <span class="tag">경험을 기다리는 질문</span>
+          <h2>다들 자기 요령으로 해결해서, 아무도 불편하다고 말하지 않는 일이 있을까?</h2>
+          <p>병뚜껑을 열려고 고무장갑을 끼는 것처럼, 너도 평소에 그냥 습관처럼 한 번 더 하는 일이 있어?</p>
+          <button class="btn primary" id="invite-reply" type="button">내 경험 한 줄 보태기</button>
+          <button class="btn secondary" id="invite-origin" type="button">이 질문이 어디서 왔는지 보기 ↗</button>
+          <details class="flow">
+            <summary>한 줄이 어떻게 이어지는지 보기</summary>
+            <p>대화에서 나온 아이디어로 만든 가상의 흐름이야.</p>
+            <ol>
+              <li><button class="jump" type="button" data-story="story-sight">일상 · 고무장갑을 끼면 병이 잘 열려</button></li>
+              <li><button class="jump" type="button" data-story="story-question">제품 디자인 · 힘보다 미끄러움이 문제일까?</button></li>
+              <li><button class="jump" type="button" data-story="story-return">다시 일상 · 재질을 바꿔보니 질문이 달라졌어</button></li>
+            </ol>
+          </details>
+        </div>
+        <div id="selected-record" hidden>
+          <button class="jump" id="back-invitation" type="button">← 처음 질문으로</button>
+          <div id="details"></div>
+          <section id="relation-section" hidden><details class="details-links" id="relation-disclosure"><summary id="relation-heading"></summary><div id="relation-list"></div></details></section>
+          <section id="replies" hidden><h3>내가 전에 보탠 기록</h3><div id="reply-list"></div></section>
+          <div class="next-actions" id="next-actions">
+            <button class="btn primary" id="contribute" type="button">내 경험 한 줄 보태기</button>
+            <div class="quick-ways" id="quick-ways"><button type="button" data-contribution="반례">내 경우엔 달랐어</button><button type="button" data-contribution="직접 해본 결과">직접 해봤어</button><button type="button" data-contribution="새로운 질문">다른 질문이 떠올랐어</button></div>
+            <button class="btn secondary" id="suggest" type="button">예시 질문 세 개 열기</button>
+          </div>
+        </div>
+      </article>
+      <section class="panel map-panel" aria-labelledby="map-heading">
+        <div class="map-header"><div><h2 id="map-heading" tabindex="-1"></h2><p id="map-hint">빛나는 점을 눌러 생각을 열어봐.</p></div><div class="map-controls"><div class="switch" aria-label="보기 전환"><button id="map-button" type="button" aria-pressed="true">지도</button><button id="list-button" type="button" aria-pressed="false">목록</button></div><button type="button" id="immersive-toggle" aria-pressed="false">몰입 보기</button></div></div>
+        <div id="map" class="map"><canvas id="constellation" tabindex="0" aria-label="생각 지도. 끌어서 이동하고 스크롤이나 두 손가락으로 확대해. 키보드에서는 방향키와 더하기, 빼기, 0을 사용할 수 있어. 생각을 읽으려면 목록 보기를 열어봐."></canvas><div class="map-tools" aria-label="지도 확대 축소"><button id="zoom-out" type="button" aria-label="축소">−</button><span id="zoom-level" aria-hidden="true"></span><button id="zoom-in" type="button" aria-label="확대">＋</button><button id="zoom-fit" type="button">전체 보기</button></div></div>
+        <div id="list-view" hidden><div class="list-controls"><input id="search-nodes" type="search" aria-label="생각 검색" placeholder="생각 검색"><label><input id="own-only" type="checkbox">내가 보탠 생각만 보기</label></div><div class="list" id="list"></div></div>
+        <div class="legend"><span id="map-count"></span><span>끌어서 이동 · 스크롤이나 두 손가락으로 확대</span></div><button type="button" class="btn below-map" id="show-details">선택한 생각 읽기 ↓</button>
+      </section>
+    </div>
+    <section class="explorations" id="explorations" aria-labelledby="explorations-title"><h2 id="explorations-title">다른 생각에서 시작해 볼까?</h2><div id="threads"></div></section>
+    <p id="announcement" class="sr" role="status"></p>
+  </main>
+</div>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="entry-form">
+    <h2 id="editor-title"></h2>
+    <label for="entry-kind">무엇을 남길까요?</label>
+    <select id="entry-kind"><option>관찰한 사례</option><option>반례</option><option>다른 관점</option><option>직접 해본 결과</option><option>새로운 질문</option></select>
+    <label for="entry-text" id="entry-prompt">어떤 생각이 떠올랐어?</label><textarea id="entry-text" rows="4" maxlength="350" required></textarea>
+    <label for="entry-scope">공유 범위 미리보기</label><select id="entry-scope"><option>나만 보기</option><option>초대한 사람</option><option>공개</option></select>
+    <p>입력한 내용은 이 브라우저에만 저장돼요. 공개를 선택해도 다른 사람에게 전송되지 않아요.</p>
+    <div class="actions"><button type="button" class="btn" id="cancel">취소</button><button type="submit" class="btn primary">기록 남기기</button></div>
+  </form>
+</dialog>
+<script src="constellation.js"></script>
+<script>
+  const space = {
+    workarounds: { label:'질문에서 시작', title:'숨은 문제를 어디서 찾을까?', focus:'hypothesis', nodes:[
+      {id:'origin', x:50, y:16, kind:'시작 질문', title:'어떤 분야에 AI를 써야 할까?', body:'우리는 AI를 기존 업무에 적용하는 데 익숙해. 분야부터 정하면 여러 분야에 걸친 가능성을 놓칠 수 있어.', evidence:'우리 대화에서 나온 질문', next:'먼저 분야를 고르지 않고, 사람들이 반복해서 하는 행동을 살펴본다.'},
+      {id:'case', x:19, y:39, kind:'사례 예시', className:'evidence major', count:'별도 사례 예시 2건', title:'각자 만든 생활 요령', body:'병뚜껑을 열 때 어떤 사람은 고무장갑을 끼고, 다른 사람은 마른 수건을 쓴다고 가정해 보자.', evidence:'별도 사례가 모인 화면을 보여주기 위해 만든 가상의 기록 두 건', next:'보조 도구가 필요한 상황과 필요 없는 상황을 비교한다.'},
+      {id:'hypothesis', x:50, y:49, kind:'가설', title:'우회 행동이 숨은 문제를 드러낸다', body:'사람들이 원래 절차에 없는 일을 반복하고 있다면, 그 행동이 아직 이름 붙지 않은 문제를 가리킬 수 있어.', evidence:'대화에서 나온 가설. 아직 실제 사례와 반례가 필요해.', next:'“평소에 따로 해두는 일이 있나요? 그걸 하지 않으면 무슨 일이 생기나요?”', jump:'open'},
+      {id:'objection', x:81, y:36, kind:'반론', title:'습관을 문제로 오해할 수 있다', body:'같은 행동도 누군가에게는 부담이고 다른 사람에게는 상황에 맞춰 선택한 요령일 수 있어.', evidence:'가능한 대안 설명', next:'그 행동을 바꾸고 싶은지, 그대로 두고 싶은 이유가 있는지 묻는다.'},
+      {id:'parallel', x:21, y:76, kind:'다른 분야의 예시', className:'evidence', title:'결재 뒤 메신저로 확인하기', body:'결재를 올린 뒤 메시지를 보내는 행동은 업무에서 찾아볼 만한 우회 행동이야.', evidence:'대화에서 제안한 예시. 독립적인 관찰로 확인되지는 않았어.', next:'누락 방지, 일정 확인, 기록 보존 중 무엇을 위한 행동인지 알아본다.'},
+      {id:'open', x:78, y:76, kind:'살펴볼 방향', className:'open', title:'실제로 반복되는 행동 찾아보기', body:'서로 다른 사람이 추가로 하는 일을 들어보고, 그 행동이 없을 때 실제로 무엇이 달라지는지 확인한다.', evidence:'아직 수행하지 않은 탐사 방향', next:'업무, 생활, 배움 중 어디에서든 구체적인 관찰 한 건을 보탠다.'}
+    ], edges:[['origin','hypothesis'],['case','hypothesis'],['hypothesis','objection'],['hypothesis','parallel'],['hypothesis','open','open'],['case','parallel','related'],['objection','open','open']] },
+    fields: { label:'관점에서 시작', title:'분야를 고르는 일도 탐사다', focus:'change', nodes:[
+      {id:'first', x:50, y:16, kind:'시작 질문', title:'AI가 가장 잘 쓰일 분야는?', body:'분야를 먼저 선택하면 사례를 찾기는 쉽지만, 분야를 넘나드는 가능성은 후보에서 빠질 수 있어.', evidence:'우리 대화에서 나온 질문', next:'분야 대신 지금까지 시도하지 못한 일을 적어본다.'},
+      {id:'fish', x:19, y:42, kind:'사고실험', title:'물고기와 소라게', body:'물고기의 이동을 따라가면 수영이 보이고, 해저에서 위를 바라보는 관찰자에게는 머리 위를 스치는 사건이 보일 수 있어.', evidence:'가상의 관점 전환', next:'한 사건을 다른 위치에서 보면 무엇이 관심의 중심으로 옮겨가는지 생각한다.'},
+      {id:'change', x:50, y:51, kind:'새로 열린 질문', title:'아직 어디에 속하는지 모르는 가능성', body:'현상, 막힌 시도, 낯선 관찰에서 먼저 출발하면 조사할 분야 자체가 탐사의 결과로 나올 수 있어.', evidence:'대화에서 나온 접근 제안', next:'분류하기 어려운 관찰 하나를 현재 쓰는 용어 없이 다시 설명한다.', jump:'together'},
+      {id:'compare', x:81, y:34, kind:'반론', title:'분야 지식이 있어야 보이는 차이', body:'분야를 늦게 고르면 이미 알려진 문제를 새롭다고 착각하거나 중요한 조건을 놓칠 수 있어.', evidence:'검토할 대안', next:'같은 관찰을 경험한 사람에게 알려진 사례와 놓친 조건을 묻는다.'},
+      {id:'together', x:77, y:77, kind:'살펴볼 방향', className:'open', title:'서로 다른 사람이 같은 관찰 읽기', body:'각자 무엇이 이상한지, 무엇을 먼저 확인할지 적고 나중에 비교해 본다.', evidence:'아직 수행하지 않은 탐사 방향', next:'한 사람에게 익숙한 설명이 다른 사람에게도 통하는지 살펴본다.'}
+    ], edges:[['first','change'],['fish','change'],['change','compare'],['change','together','open'],['first','compare','related'],['fish','together','open']] }
+  };
+  Object.values(space).forEach(addConstellations);
+  space.workarounds.nodes.push(
+    {id:'story-sight',x:-83,y:88,color:'#9aebc4',kind:'가상 관찰',title:'고무장갑을 끼면 병이 잘 열려',body:'병뚜껑을 맨손으로 돌리다 실패하면 고무장갑을 끼는 생활 습관을 누군가 한 줄 남겼다고 가정해봐.',evidence:'대화 속 사례를 바탕으로 만든 가상 기여 · 일상',next:'장갑이 도움이 되는 이유에는 어떤 설명이 있을까?'},
+    {id:'story-question',x:32,y:167,color:'#d8b4ff',kind:'가상 후속 질문',title:'힘보다 미끄러움이 문제일까?',body:'이 사례를 본 제품 디자이너가 “힘을 더 쓰는 도구보다, 덜 미끄러운 표면을 만드는 편이 나을까?”라고 물어.',evidence:'가상 기여 · 제품 디자인',next:'같은 뚜껑을 손에 닿는 표면만 바꿔 비교해봐.'},
+    {id:'story-return',x:155,y:218,color:'#ffd29b',kind:'가상 시도 결과',title:'재질을 바꿔보니 질문이 달라졌어',body:'예시에서는 미끄럼이 적은 재질로 감싼 뚜껑이 더 잘 열렸다고 가정해. 처음 경험을 올린 사람에게 결과가 돌아가고, “힘이 부족한가?”에서 “잡기 편한 표면인가?”로 질문이 옮겨가.',evidence:'실제로 수행한 실험이 아닌 가상 결과',next:'다른 손 크기와 뚜껑에서도 같은 차이가 있는지 살펴봐.'}
+  );
+  space.workarounds.edges.push(
+    ['hypothesis','story-sight','','생활 속 경험이 가설을 구체적인 장면으로 보여줘.'],
+    ['story-sight','story-question','','장갑이 바꾼 것이 손의 힘인지, 표면의 미끄러움인지 물었어.'],
+    ['story-question','story-return','','표면을 바꾸는 작은 시도가 질문에 답할 단서를 만들었어.'],
+    ['story-return','story-sight','related','시도 결과가 처음 경험을 남긴 사람에게 돌아가 다음 질문이 생겼어.']
+  );
+
+  const el = id => document.getElementById(id);
+  const key = 'noesis-first-step-preview';
+  const relationPreference = `${key}-relations-open`;
+  const disclosure = el('relation-disclosure');
+  try { disclosure.open = localStorage.getItem(relationPreference) === 'true'; } catch { /* Optional preference. */ }
+  disclosure.addEventListener('toggle', () => {
+    try { localStorage.setItem(relationPreference, String(disclosure.open)); } catch { /* Keep the current state in memory. */ }
+  });
+  let saved = { drafts:[], replies:{}, branches:[] };
+  let activeSpace = 'workarounds';
+  let selected = space[activeSpace].focus;
+  let view = 'map';
+  let entryMode = 'branch';
+  const graph = constellationView(el('constellation'), id => select(id), zoom => { el('zoom-level').textContent = zoom; });
+
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(data?.drafts) && data?.replies) saved = {...saved,...data};
+  } catch { /* Local storage can be disabled. */ }
+
+  function addDraft(draft) {
+    space[draft.id] = { label:'내 기록', title:draft.text.slice(0,45), focus:'draft', personal:true, nodes:[
+      {id:'draft', x:0, y:0, origin:true, color:'#b7a2d2', kind:draft.kind, title:draft.text, body:'직접 추가한 탐사 기록', evidence:`공유 범위 미리보기 · ${draft.scope}`, next:'이 기록을 바탕으로 다른 관점이나 실제 사례를 이어 붙일 수 있어.'}
+    ], edges:[] };
+  }
+  saved.drafts.forEach(addDraft);
+
+  function attachBranch(entry) {
+    const current = space[entry.space];
+    const parent = current?.nodes.find(node => node.id === entry.parent);
+    if (!parent) return;
+    let x = parent.x, y = parent.y;
+    const direction = Math.hypot(x,y) > 10 ? Math.atan2(y,x) : -.73;
+    for (let i = 0; i < 28; i++) {
+      const step = i % 7;
+      const angle = direction + (step % 2 ? 1 : -1) * Math.ceil(step/2) * .48;
+      const distance = 108 + Math.floor(i/7)*46;
+      x = parent.x + Math.cos(angle)*distance;
+      y = parent.y + Math.sin(angle)*distance;
+      if (current.nodes.every(node => Math.hypot(node.x-x,node.y-y)>54)) break;
+    }
+    current.nodes.push({id:entry.id, x, y, own:!entry.example, color:entry.example?'#d9b5ff':'#ffcf90', kind:entry.kind, title:entry.text, body:entry.example?'이 생각을 다른 방향으로 이어보는 예시 질문이야.':'네가 직접 이어 붙인 생각이야.', evidence:entry.example?'정해 둔 탐사 질문 예시':`이 브라우저에 남긴 기록 · ${entry.scope || '나만 보기'}`, next:'이 질문을 바탕으로 다시 가지를 붙일 수 있어.'});
+    const reasons = {'관찰한 사례':'이 질문에 직접 겪은 일을 보탰어.','반례':'이 생각이 모든 경우에 맞는지 의심하게 하는 다른 경험이야.','직접 해본 결과':'이 생각을 실제로 시도하고 결과를 돌려줬어.','다른 관점':'같은 상황을 다르게 해석해봤어.','새로운 질문':'이 생각에서 다음 질문을 꺼냈어.'};
+    current.edges.push([parent.id, entry.id, entry.example ? 'open' : '',entry.example ? '정해 둔 탐사 방식에서 열린 예시 질문이야.' : reasons[entry.kind]]);
+  }
+  saved.branches.forEach(attachBranch);
+
+  function appendBranch(text, kind, example=false, scope='나만 보기') {
+    const id = `branch-${Date.now()}-${saved.branches.length}`;
+    const entry = { id, text, kind, example, scope, space:activeSpace, parent:selected };
+    saved.branches.push(entry);
+    attachBranch(entry);
+    return id;
+  }
+
+  function persist() {
+    try { localStorage.setItem(key, JSON.stringify(saved)); el('announcement').textContent='이 브라우저에 기록했어요.'; }
+    catch { el('announcement').textContent='현재 화면에 기록했어요. 새로고침하면 사라질 수 있어요.'; }
+  }
+
+  function make(tag, content, className) {
+    const element = document.createElement(tag);
+    if (content) element.textContent = content;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function buttonFor(node) {
+    const button = make('button');
+    button.type = 'button';
+    button.dataset.node = node.id;
+    const title = node.title.length > 45 ? `${node.title.slice(0,45)}…` : node.title;
+    button.append(make('span', node.kind, 'kind'), make('strong', title));
+    if (node.count) button.append(make('span', node.count, 'count'));
+    button.addEventListener('click', () => select(node.id));
+    return button;
+  }
+
+  function renderList() {
+    const query = el('search-nodes').value.trim().toLowerCase();
+    const onlyMine = el('own-only').checked;
+    const matches = space[activeSpace].nodes.filter(node => (!onlyMine || node.own) && `${node.title} ${node.kind}`.toLowerCase().includes(query));
+    el('list').replaceChildren(...matches.map(buttonFor));
+    if (!matches.length) el('list').append(make('p','이 검색어로 찾은 생각이 없어.'));
+    document.querySelectorAll('[data-node]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.node === selected)));
+  }
+
+  function focusMap() {
+    el('map-heading').focus({preventScroll:true});
+    if (!el('exploration-map').classList.contains('immersive')) el('map-heading').closest('.map-panel').scrollIntoView({block:'start'});
+  }
+
+  function renderSpace() {
+    const current = space[activeSpace];
+    el('exploration-map').classList.toggle('private-map', Boolean(current.personal));
+    el('map-heading').textContent = current.title;
+    el('threads').replaceChildren(...Object.entries(space).map(([id, thread]) => {
+      const button = make('button', '', 'thread');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(activeSpace === id));
+      button.append(make('span', thread.label), make('strong', thread.title));
+      button.addEventListener('click', () => { activeSpace = id; selected = thread.focus; el('search-nodes').value=''; renderSpace(); showInvitation(false); focusMap(); });
+      return button;
+    }));
+    el('map-count').textContent = `생각 ${current.nodes.length}개 · 연결 ${current.edges.length}개`;
+    graph.load(current, selected);
+    renderList();
+    select(selected, false);
+  }
+
+  function showInvitation(show) {
+    el('invitation').hidden = !show;
+    el('selected-record').hidden = show;
+  }
+
+  function select(id, announce = true) {
+    if (announce) showInvitation(false);
+    selected = id;
+    const current = space[activeSpace];
+    const node = current.nodes.find(item => item.id === id);
+    document.querySelectorAll('[data-node]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.node === selected)));
+    graph.select(id);
+    const evidence = make('section'); evidence.append(make('h3','어디까지 확인했나'), make('p',node.evidence));
+    const next = make('section'); next.append(make('h3','어디서 이어갈까'), make('p',node.next));
+    if (node.jump) {
+      const jump = make('button','탐사 방향 열기 →','jump');
+      jump.type = 'button';
+      jump.addEventListener('click', () => { select(node.jump); if(view==='map') graph.focus(node.jump); });
+      next.append(jump);
+    }
+    el('details').replaceChildren(make('span',node.kind,'tag'), make('h2',node.title), make('p',node.body), evidence, next);
+    if (node.own) el('details').insertBefore(make('div','내가 보탠 생각 · 목록에서 다시 찾을 수 있어.','saved-note'),evidence);
+    const adjacent = new Map();
+    for (const [from,to,kind,reason] of current.edges) {
+      const neighbor = from===id ? to : to===id ? from : null;
+      if (neighbor && !adjacent.has(neighbor)) adjacent.set(neighbor,reason || (kind==='related' ? '비슷한 표현이나 사례가 보여. 실제로 같은 원리인지는 더 살펴봐야 해.' : kind==='open' ? '이 생각에서 아직 확인하지 않은 방향으로 이어져.' : '같은 탐사에서 나온 질문이나 관찰이야.'));
+    }
+    el('relation-section').hidden = !adjacent.size;
+    el('relation-heading').textContent = `왜 이어졌을까? · 연결 ${adjacent.size}개`;
+    el('relation-list').replaceChildren(...Array.from(adjacent, ([neighbor,reason]) => {
+        const other = current.nodes.find(item => item.id===neighbor);
+        const button = make('button',other.title,'jump neighbor');
+        button.type='button';
+        button.addEventListener('click',()=>{ select(neighbor); if(view==='map') graph.focus(neighbor); });
+        const row = make('div'); row.append(button,make('span',reason,'edge-description'));
+        return row;
+    }));
+    el('suggest').disabled = saved.branches.some(entry=>entry.space===activeSpace && entry.parent===id && entry.example);
+    const replies = saved.replies[`${activeSpace}/${selected}`] || [];
+    el('replies').hidden = !replies.length;
+    el('reply-list').replaceChildren(...replies.map(reply => make('p',`${reply.kind} · ${reply.scope}\n${reply.text}`,'contribution')));
+    if (announce) el('announcement').textContent = `${node.title} 선택됨`;
+  }
+
+  function setView(mode) {
+    view = mode;
+    el('map').hidden = mode !== 'map';
+    el('list-view').hidden = mode !== 'list';
+    if (mode === 'map') graph.refresh();
+    el('map-hint').textContent = mode === 'map' ? '빛나는 점을 눌러 생각을 열어봐.' : '제목을 눌러 생각을 열어봐.';
+    el('map-button').setAttribute('aria-pressed', String(mode === 'map'));
+    el('list-button').setAttribute('aria-pressed', String(mode === 'list'));
+  }
+
+  function describeEntry() {
+    const prompts = {
+      '관찰한 사례':['언제, 어떤 일을 겪었어?','예: 뚜껑이 미끄러우면 수건으로 감싸서 열어.'],
+      '반례':['네 경우엔 어떤 점이 달랐어?','예: 내 경우엔 미끄러움보다 병을 한 손으로 고정하는 게 더 어려웠어.'],
+      '직접 해본 결과':['무엇을 해봤고, 무엇이 달라졌어?','예: 뚜껑을 고무로 감싸니 손이 미끄러지는 일이 줄었어.'],
+      '다른 관점':['같은 일을 어떻게 다르게 봤어?','예: 사람마다 다른 요령은 각자 환경에 맞춰 적응한 흔적 같아.'],
+      '새로운 질문':['어떤 질문이 떠올랐어?','예: 왜 산책할 때 새로운 생각이 잘 떠오를까?']
+    };
+    const [label,placeholder] = prompts[el('entry-kind').value];
+    el('entry-prompt').textContent=label;
+    el('entry-text').placeholder=placeholder;
+  }
+
+  function openEditor(mode, kind='관찰한 사례') {
+    entryMode = mode;
+    el('editor').dataset.mode = mode;
+    el('entry-form').reset();
+    el('entry-text').setCustomValidity('');
+    el('editor-title').textContent = mode === 'draft' ? '내 질문 남기기' : '이 생각 이어가기';
+    el('entry-kind').value = mode === 'draft' ? '새로운 질문' : kind;
+    describeEntry();
+    el('editor').showModal();
+    el('entry-text').focus();
+  }
+
+  el('map-button').addEventListener('click', () => setView('map'));
+  el('list-button').addEventListener('click', () => setView('list'));
+  el('zoom-in').addEventListener('click', () => graph.zoom(1.35));
+  el('zoom-out').addEventListener('click', () => graph.zoom(1/1.35));
+  el('zoom-fit').addEventListener('click', () => graph.fit());
+  function immersive(active) {
+    el('exploration-map').classList.toggle('immersive',active);
+    document.body.classList.toggle('immersive-mode',active);
+    el('immersive-toggle').setAttribute('aria-pressed',String(active));
+    el('immersive-toggle').textContent=active?'몰입 보기 닫기':'몰입 보기';
+    requestAnimationFrame(() => { graph.refresh(); graph.fit(false); });
+  }
+  el('immersive-toggle').addEventListener('click', () => immersive(!el('exploration-map').classList.contains('immersive')));
+  document.addEventListener('keydown', event => { if (event.key==='Escape' && !el('editor').open && el('exploration-map').classList.contains('immersive') && !event.defaultPrevented) immersive(false); });
+  el('search-nodes').addEventListener('input', renderList);
+  el('own-only').addEventListener('change', renderList);
+  el('entry-kind').addEventListener('change', describeEntry);
+  el('new-exploration').addEventListener('click', () => openEditor('draft'));
+  el('try-example').addEventListener('click', event => {
+    event.preventDefault();
+    activeSpace = 'workarounds';
+    selected = space[activeSpace].focus;
+    setView('map');
+    renderSpace();
+    showInvitation(true);
+    graph.focus(selected);
+    focusMap();
+  });
+  el('show-details').addEventListener('click', () => {
+    const heading = el(el('invitation').hidden?'details':'invitation').querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  });
+  el('back-invitation').addEventListener('click', () => {
+    activeSpace='workarounds'; selected='hypothesis'; renderSpace(); showInvitation(true); el('invite-reply').focus();
+  });
+  el('invite-reply').addEventListener('click', () => {
+    activeSpace='workarounds'; selected='hypothesis'; renderSpace(); openEditor('branch');
+  });
+  function followStory(id) {
+    activeSpace='workarounds'; selected=id; setView('map'); renderSpace(); select(id); graph.focus(id); focusMap();
+  }
+  el('invite-origin').addEventListener('click', () => followStory('origin'));
+  document.querySelectorAll('[data-story]').forEach(button => button.addEventListener('click', () => followStory(button.dataset.story)));
+  el('contribute').addEventListener('click', () => openEditor('branch'));
+  el('quick-ways').querySelectorAll('[data-contribution]').forEach(button => button.addEventListener('click', () => openEditor('branch',button.dataset.contribution)));
+  el('suggest').addEventListener('click', () => {
+    appendBranch('정반대의 경험을 한 사람도 있을까?', '반례 찾기', true);
+    appendBranch('다른 분야에서는 비슷한 일이 어떻게 일어날까?', '다른 분야에서 보기', true);
+    appendBranch('가장 작은 시도로 무엇을 알아볼 수 있을까?', '직접 해보기', true);
+    renderSpace();
+    persist();
+    if (view==='map') graph.focus(selected);
+  });
+  el('cancel').addEventListener('click', () => el('editor').close());
+  el('entry-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const text = el('entry-text').value.trim();
+    if (!text) { el('entry-text').setCustomValidity('내용을 입력해 주세요.'); el('entry-text').reportValidity(); return; }
+    const entry = { text, kind:el('entry-kind').value, scope:el('entry-scope').value };
+    if (entryMode === 'draft') {
+      entry.id = `draft-${Date.now()}`;
+      saved.drafts.push(entry);
+      addDraft(entry);
+      activeSpace = entry.id;
+      selected = 'draft';
+      renderSpace();
+    } else {
+      selected = appendBranch(entry.text,entry.kind,false,entry.scope);
+      renderSpace();
+    }
+    persist();
+    el('editor').close();
+    showInvitation(false);
+    if (entryMode === 'draft') focusMap();
+    else if (view==='map') graph.focus(selected);
+  });
+  el('entry-text').addEventListener('input', () => el('entry-text').setCustomValidity(''));
+  renderSpace();
+</script>
+</body>
+</html>
