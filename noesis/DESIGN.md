@@ -1,5 +1,7 @@
 # NOESIS · First Step 방향 재정립
 
+후속 구현과 대안 비교는 [독자 탐사 체계 · 통합 작업 공간](EXPLORATION-LAB.md)에 있습니다.
+
 2026-12-09 · 개인 사이트의 정적 탐사 체험
 
 NOESIS가 추구하는 변화는 사람과 AI의 협업으로 새로운 탐사의 첫걸음이 일어나는 것이다. 내 경험이 다른 사람의 실험을 시작하게 하거나, 실패한 시도에서 다시 쓸 수 있는 조건을 발견하는 것도 첫걸음이다. Intellectual Exploration Engine은 시도할 방향을 찾고, Intellectual Evolution Ecosystem은 방향이 파생·결합·수정된 이력을 남기고, Discovery Catalyst는 누군가 실제로 다음 행동을 하게 돕는다. 세 역할은 함께 설계하며 효과는 별도로 검증한다.

@@ -118,14 +118,15 @@ function constellationView(canvas, onSelect, onZoom) {
       ctx.beginPath(); ctx.arc(x,y,star.r,0,Math.PI*2); ctx.fill();
     }
     const positions = new Map(scene.nodes.map(node=>[node.id,project(node)]));
-    for (const [a,b,style] of scene.edges) {
+    const edgeColors={reframes:'#a0cbff',combines:'#ceb2f8',contradicts:'#f5a5a1',revived_from:'#ffd196',assists:'#a4dfc1',proposed_connection:'#ccb5e8'};
+    for (const [a,b,style,,type] of scene.edges) {
       const from = positions.get(a);
       const to = positions.get(b);
       if (!from || !to) continue;
       const active = a===selected || b===selected;
-      ctx.strokeStyle = active ? '#cfe9fcbb' : style==='related' ? '#ad9cde61' : '#89acd36b';
+      ctx.strokeStyle = edgeColors[type] || (active ? '#cfe9fcbb' : style==='related' ? '#ad9cde61' : '#89acd36b');
       ctx.lineWidth = active ? 1.35 : .68;
-      ctx.setLineDash(style ? [2,5] : []);
+      ctx.setLineDash(type==='proposed_connection' || style==='open' ? [2,5] : style==='related' ? [5,4] : []);
       ctx.beginPath(); ctx.moveTo(from.x,from.y); ctx.lineTo(to.x,to.y); ctx.stroke();
     }
     ctx.setLineDash([]);

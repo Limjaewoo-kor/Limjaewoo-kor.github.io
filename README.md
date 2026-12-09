@@ -15,4 +15,4 @@
 
 NOESIS 탐사 체험은 `/noesis/`에서 열 수 있습니다. 설계 변경의 근거와 검증 방법은 [NOESIS 설계 기록](noesis/DESIGN.md)에 있습니다.
 
-초기 탐사 주제와 주제 사이의 연결은 `noesis/discovery-seeds.js`에 있습니다. 방문자가 남기는 기록은 브라우저에 저장됩니다.
+초기 탐사 주제와 주제 사이의 연결은 `noesis/discovery-seeds.js`에 있습니다. 지식 개념과 24가지 방법은 `noesis/knowledge.js`, 로컬 규칙과 백업 합치기는 `noesis/lab-engine.js`에 있습니다. 방문자가 남기는 기록은 브라우저에 저장됩니다. 규칙 테스트는 저장소 루트에서 `node noesis/tests/engine.test.cjs`로 실행합니다.

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOESIS · 탐사 지도</title>
+<title>NOESIS · 탐사 작업 공간</title>
+<link rel="stylesheet" href="workshop.css">
 <style>
   :root { color-scheme: light; --ink:#252322; --muted:#66625d; --paper:#f6f4ee; --surface:#fffefa; --line:#e5e0d7; --purple:#573a72; --soft:#efe7f5; --green:#356252; --green-bg:#e8f1e8; --amber:#78521f; --amber-bg:#f7edda; }
   * { box-sizing:border-box; }
@@ -296,20 +297,27 @@
 </head>
 <body>
 <div class="shell">
-  <header><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>NOESIS</div><nav class="top-links" aria-label="이동"><a href="../noesis.html">탐구 노트</a><a href="#explorations">생각 둘러보기</a></nav></header>
+  <header><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>NOESIS</div><nav class="top-links" aria-label="이동"><a href="../noesis.html">탐구 노트</a><a href="#exploration-map">탐사 지도</a></nav></header>
   <main>
     <section class="opening" aria-labelledby="intro-title">
-      <div><h1 id="intro-title">아직 묻지 않은 쪽으로 <em>한 걸음.</em></h1><p>낯선 단서 하나를 만나고, 보는 방식을 바꾸거나, 누군가의 다음 시도를 도와봐.</p></div>
-      <div class="hero-actions"><a class="btn secondary" id="try-example" href="#exploration-map">탐사 지도 보기 <span aria-hidden="true">↓</span></a></div>
+      <div><h1 id="intro-title">아직 묻지 않은 쪽으로 <em>한 걸음.</em></h1><p>질문이 없어도 시작할 수 있어요. 낯선 지식 하나를 만나고, 현재 단서를 다른 방향으로 이어 봐요.</p></div>
+      <div class="hero-actions"><a class="btn primary" href="#workshop">탐사 시작하기 <span aria-hidden="true">↓</span></a><a class="btn secondary" id="try-example" href="#exploration-map">탐사 지도 보기</a></div>
     </section>
-    <section class="lab" id="exploration-lab" aria-label="첫걸음 탐사">
+    <section class="lab workshop" id="workshop" aria-labelledby="workshop-title">
+      <div class="work-head"><h2 id="workshop-title">탐사 작업 공간</h2><p>단서와 결과를 잇고, 실제로 해 볼 첫걸음을 남겨요.</p></div>
+      <div id="workshop-root"></div>
+    </section>
+    <details class="lab starter-library" id="starter-library">
+      <summary>준비된 탐사 예시와 내 단서</summary>
+      <section id="exploration-lab" aria-label="첫걸음 탐사">
       <nav class="lab-nav" aria-label="탐사 시작 방법">
         <button class="btn" type="button" data-lab="discover" aria-pressed="true">낯선 단서 만나기</button>
         <button class="btn" type="button" data-lab="explore" aria-pressed="false">내 단서 탐사하기</button>
         <button class="btn" type="button" data-lab="contribute" aria-pressed="false">다른 탐사 이어가기</button>
       </nav>
       <div id="lab-content" class="lab-content"></div>
-    </section>
+      </section>
+    </details>
     <div class="layout" id="exploration-map">
       <article class="panel detail" aria-label="선택한 기록">
         <div class="invitation" id="invitation">
@@ -334,6 +342,7 @@
           <section id="relation-section" hidden><details class="details-links" id="relation-disclosure"><summary id="relation-heading"></summary><div id="relation-list"></div></details></section>
           <section id="replies" hidden><h3>내가 전에 보탠 기록</h3><div id="reply-list"></div></section>
           <div class="next-actions" id="next-actions">
+            <button class="btn secondary" id="open-workshop-from-map" type="button">이 기록으로 작업 공간 열기</button>
             <button class="btn primary" id="contribute" type="button">내 경험 한 줄 보태기</button>
             <div class="quick-ways" id="quick-ways"><button type="button" data-contribution="반례">내 경우엔 달랐어</button><button type="button" data-contribution="직접 해본 결과">직접 해봤어</button><button type="button" data-contribution="새로운 질문">다른 질문이 떠올랐어</button></div>
             <button class="btn secondary" id="suggest" type="button">이 단서 다시 탐사하기</button>
@@ -343,8 +352,9 @@
       <section class="panel map-panel" aria-labelledby="map-heading">
         <div class="map-header"><div><h2 id="map-heading" tabindex="-1"></h2><p id="map-hint">빛나는 점을 눌러 생각을 열어봐.</p></div><div class="map-controls"><div class="switch" aria-label="보기 전환"><button id="map-button" type="button" aria-pressed="true">지도</button><button id="list-button" type="button" aria-pressed="false">목록</button></div><button type="button" id="immersive-toggle" aria-pressed="false">몰입 보기</button></div></div>
         <div id="map" class="map"><canvas id="constellation" tabindex="0" aria-label="생각 지도. 끌어서 이동하고 스크롤이나 두 손가락으로 확대해. 키보드에서는 방향키와 더하기, 빼기, 0을 사용할 수 있어. 생각을 읽으려면 목록 보기를 열어봐."></canvas><div class="map-tools" aria-label="지도 확대 축소"><button id="zoom-out" type="button" aria-label="축소">−</button><span id="zoom-level" aria-hidden="true"></span><button id="zoom-in" type="button" aria-label="확대">＋</button><button id="zoom-fit" type="button">전체 보기</button></div></div>
-        <div id="list-view" hidden><div class="list-controls"><input id="search-nodes" type="search" aria-label="생각 검색" placeholder="생각 검색"><label><input id="own-only" type="checkbox">내가 보탠 생각만 보기</label></div><div class="list" id="list"></div></div>
-        <div class="legend"><span id="map-count"></span><span>끌어서 이동 · 스크롤이나 두 손가락으로 확대</span></div><button type="button" class="btn below-map" id="show-details">선택한 생각 읽기 ↓</button>
+        <div id="list-view" hidden><div class="list-controls"><input id="search-nodes" type="search" aria-label="생각 검색" placeholder="생각 검색"><label><input id="own-only" type="checkbox">내가 보탠 생각만 보기</label><label>경로 <select id="path-filter" aria-label="경로"><option value="">전체</option><option value="open">미탐사·연결 후보</option><option value="failure">반례·실패·재탐사</option><option value="relay">기여와 전달</option></select></label></div><div class="list" id="list"></div></div>
+        <details class="work-map-gaps"><summary>선택한 탐사의 미탐사 영역</summary><div id="map-gaps"></div></details>
+        <div class="legend"><span id="map-count"></span><span>점선은 탐사·연결 후보 · 색은 관계 종류</span></div><button type="button" class="btn below-map" id="show-details">선택한 생각 읽기 ↓</button>
       </section>
     </div>
     <section class="explorations" id="explorations" aria-labelledby="explorations-title"><h2 id="explorations-title">다른 생각에서 시작해 볼까?</h2><div id="threads"></div></section>
@@ -364,6 +374,9 @@
 <script src="constellation.js"></script>
 <script src="exploration.js"></script>
 <script src="discovery-seeds.js"></script>
+<script src="knowledge.js"></script>
+<script src="lab-engine.js"></script>
+<script src="workshop.js"></script>
 <script>
   const space = {
     workarounds: { label:'질문에서 시작', title:'숨은 문제를 어디서 찾을까?', focus:'hypothesis', nodes:[
@@ -417,9 +430,16 @@
     const from=seedsById.get(link.from), to=seedsById.get(link.to);
     if (from.space===to.space) space[from.space].edges.push([from.node,to.node,'related',`${link.reason} ${link.question}`,'connected_to']);
   }
+  sampleFailure.ref={space:moneySeed.space,node:'sample-worktime',title:sampleFailure.hypothesis};
+  space[moneySeed.space].nodes.push({id:sampleFailure.ref.node,x:237,y:166,kind:'가상 실패 기록',
+    title:sampleFailure.hypothesis,body:sampleFailure.result,evidence:sampleFailure.source,
+    next:sampleFailure.requirement,color:'#ffd196',relation:'contradicts'});
+  space[moneySeed.space].edges.push([moneySeed.node,sampleFailure.ref.node,'open',
+    '돈과 시간의 가치를 비교하다 생긴 가상의 반례예요.','contradicts']);
 
   const el = id => document.getElementById(id);
   const key = 'noesis-first-step-preview';
+  const baseRefs=Object.entries(space).flatMap(([spaceId,thread])=>thread.nodes.map(node=>spaceId+'/'+node.id));
   const relationPreference = `${key}-relations-open`;
   const disclosure = el('relation-disclosure');
   try { disclosure.open = localStorage.getItem(relationPreference) === 'true'; } catch { /* Optional preference. */ }
@@ -427,6 +447,7 @@
     try { localStorage.setItem(relationPreference, String(disclosure.open)); } catch { /* Keep the current state in memory. */ }
   });
   let saved = { drafts:[], replies:{}, branches:[] };
+  let workshop;
   let activeSpace = 'fields';
   let selected = moneySeed.node;
   let view = 'map';
@@ -440,15 +461,26 @@
 
   try {
     const data = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(data?.drafts) && data?.replies) saved = {...saved,...data};
+    if (data && typeof data==='object') saved={...data,drafts:Array.isArray(data.drafts)?data.drafts:[],
+      replies:data.replies && typeof data.replies==='object'?data.replies:{},branches:Array.isArray(data.branches)?data.branches:[]};
   } catch { /* Local storage can be disabled. */ }
+  saved.lab=hydrateLab(saved.lab);
 
   function addDraft(draft) {
+    const route=draft.route;
     space[draft.id] = { label:'내 기록', title:draft.text.slice(0,45), focus:'draft', personal:true, nodes:[
-      {id:'draft', x:0, y:0, origin:true, color:'#b7a2d2', kind:draft.kind, title:draft.text, body:'직접 남긴 탐사 단서', evidence:'사용자가 남긴 기록 · 이 브라우저에만 저장됨', next:'이 단서로 다른 관점이나 실제로 확인할 일을 찾아봐.'}
+      {id:'draft', x:0, y:0, origin:true, own:true, color:'#b7a2d2', kind:draft.kind, title:draft.text,
+        body:route?.question || '직접 남긴 탐사 단서', evidence:route?routeEvidence(route.source):'사용자가 남긴 기록 · 이 브라우저에만 저장됨',
+        next:route?.next || '이 단서로 다른 관점이나 실제로 확인할 일을 찾아봐.',frame:route?.frame,
+        method:route?.method, sourceSeed:route?.seedId, lineage:draft.lineage, relation:route?.type}
     ], edges:[] };
   }
-  saved.drafts.forEach(addDraft);
+  saved.drafts.filter(draft=>typeof draft?.id==='string' && !Object.hasOwn(space,draft.id) && typeof draft.text==='string').forEach(addDraft);
+
+  function routeEvidence(source) {
+    return {curated:'사전에 작성한 예시',local:'사용자 입력과 브라우저 규칙으로 만든 미검증 후보',user:'사용자가 남긴 기록 · 독립 확인 전'}[source]
+      || '브라우저 탐사 기록';
+  }
 
   function attachBranch(entry) {
     const current = space[entry.space];
@@ -466,16 +498,20 @@
     }
     const route = entry.route;
     const node = {id:entry.id, x, y, own:!entry.example, color:entry.example?'#d9b5ff':'#ffcf90', kind:entry.kind, title:entry.text, body:entry.example?'이 생각을 다른 방향으로 이어보는 예시 질문이야.':'네가 직접 이어 붙인 생각이야.', evidence:entry.example?'사전에 작성한 예시':'사용자가 남긴 기록 · 사실 여부는 별도로 확인하지 않았어.', next:'이 생각으로 다른 관찰이나 시도를 이어갈 수 있어.'};
-    if (route) Object.assign(node,{body:route.question, evidence:route.source === 'curated' ? '사전에 작성한 예시' : '이 브라우저에서 입력과 탐사 규칙을 조합한 방향', next:route.next, frame:route.frame, method:route.method, status:route.status, target:route.target, sourceSeed:route.sourceSeed});
+    if (route) Object.assign(node,{body:route.question, evidence:routeEvidence(route.source), next:route.next, frame:route.frame, method:route.method, status:route.status, target:route.target, sourceSeed:route.sourceSeed || route.seedId, lineage:route.lineage, relation:route.type});
     current.nodes.push(node);
     const relations = {'관찰한 사례':['contribution','이 질문에 관찰을 보탰어.'],'반례':['contradicts','다른 경험을 통해 기존 해석에 반대해.'],'직접 해본 결과':['tested_by','이 생각을 시도한 결과를 작성자가 남겼어. 결과는 별도로 확인하지 않았어.'],'실패한 시도':['tested_by','시도한 조건과 실패를 작성자가 남겼어.'],'다른 관점':['derived_from','같은 상황을 다르게 해석했어.'],'새로운 질문':['derived_from','이 생각에서 다음 질문이 나왔어.']};
-    const [type,reason] = route ? ['derived_from',`${explorationMethods[route.method]}으로 기준을 바꿨어. ${route.frame}`] : entry.example ? ['candidate','사전에 작성한 방향이야.'] : relations[entry.kind] || ['contribution','이 탐사에 직접 보탠 단서야.'];
+    const [type,reason] = route ? [route.type || 'derived_from',route.frame] : entry.example ? ['candidate','사전에 작성한 방향이야.'] : relations[entry.kind] || ['contribution','이 탐사에 직접 보탠 단서야.'];
+    node.relation=type;
     current.edges.push([parent.id, entry.id, route || entry.example ? 'open' : '',reason,type]);
-    if (route?.combines && current.nodes.some(node=>node.id===route.combines)) {
-      current.edges.push([route.combines,entry.id,'related',route.combineReason || '이동 능력에 따라 도달할 수 있는 공간이 달라진다는 관점을 더했어.','combines']);
+    const combinationNodes=route?.lineage ? route.lineage.filter(ref=>ref.space===entry.space && ref.node!==entry.parent).map(ref=>ref.node) : [route?.combines];
+    for (const target of new Set(combinationNodes)) {
+      if (target && current.nodes.some(node=>node.id===target)) {
+        current.edges.push([target,entry.id,'related',route.combineReason || '다른 탐사에서 비교 조건을 가져왔어.','combines']);
+      }
     }
   }
-  saved.branches.forEach(attachBranch);
+  saved.branches.filter(entry=>entry && typeof entry.id==='string' && typeof entry.text==='string').forEach(attachBranch);
 
   function appendBranch(text, kind, {example=false, route, routeKey} = {}) {
     const id = `branch-${Date.now()}-${saved.branches.length}`;
@@ -483,6 +519,91 @@
     saved.branches.push(entry);
     attachBranch(entry);
     return id;
+  }
+
+  function seedContext(id) {
+    const seed=seedsById.get(id);
+    return seed && {...seed,seed};
+  }
+
+  function nodeContext(ref) {
+    const node=space[ref.space]?.nodes?.find(item=>item.id===ref.node);
+    if (!node) return null;
+    return {id:node.seedId || `${ref.space}/${ref.node}`,space:ref.space,node:ref.node,title:node.title,
+      observation:node.body,seed:seedsById.get(node.seedId || node.sourceSeed)};
+  }
+
+  function workshopRecord(context, route, destination) {
+    const parent=route.parentRef || {space:context.space,node:context.node,title:context.title};
+    if (!nodeContext(parent)) return null;
+    const extra=(route.combinesWith || []).map(item=>item.ref).filter(ref=>ref && nodeContext(ref));
+    const lineage=[parent,...extra.filter(ref=>ref.space!==parent.space || ref.node!==parent.node)];
+    if (destination==='branch') {
+      const id=`draft-${Date.now()}-${saved.drafts.length}`;
+      const draft={id,text:route.title,kind:route.status,route,lineage};
+      saved.drafts.push(draft);
+      addDraft(draft);
+      persist();
+      renderSpace();
+      return {space:id,node:'draft',title:route.title};
+    }
+    const oldSpace=activeSpace,oldSelected=selected;
+    activeSpace=parent.space; selected=parent.node;
+    const id=appendBranch(route.title,route.status,{route:{...route,lineage,combineReason:route.frame}});
+    activeSpace=oldSpace; selected=oldSelected;
+    persist();
+    renderSpace();
+    return {space:parent.space,node:id,title:route.title};
+  }
+
+  function exportRecords() {
+    const url=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:'application/json'}));
+    const link=make('a'); link.href=url; link.download='noesis-records.json'; link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  function importRecords(backup) {
+    const {data,count}=mergeBackup(saved,backup,baseRefs);
+    if (!count) return 0;
+    try {localStorage.setItem(key,JSON.stringify(data));}
+    catch {throw Error('브라우저에 저장할 수 없어 가져오기를 중단했어요.');}
+    const newDrafts=data.drafts.filter(item=>!saved.drafts.some(prior=>prior.id===item.id));
+    const newBranches=data.branches.filter(item=>!saved.branches.some(prior=>prior.id===item.id));
+    Object.assign(saved.lab,data.lab);
+    Object.assign(saved,{drafts:data.drafts,branches:data.branches,replies:data.replies});
+    newDrafts.forEach(addDraft);
+    newBranches.forEach(attachBranch);
+    renderSpace();
+    return count;
+  }
+
+  function removeOwnRecord(ref) {
+    const same=other=>other?.space===ref.space && other.node===ref.node;
+    const draft=ref.node==='draft' && saved.drafts.find(item=>item.id===ref.space);
+    const branch=saved.branches.find(item=>item.space===ref.space && item.id===ref.node);
+    if (!draft && !branch) throw Error('삭제할 수 있는 내 기록을 찾지 못했어요.');
+    const replyKey=ref.space+'/'+ref.node;
+    const isParent=saved.branches.some(item=>item.space===ref.space && item.parent===ref.node ||
+      item.route?.lineage?.some(same)) || saved.drafts.some(item=>item.lineage?.some(same));
+    if (isParent || saved.replies[replyKey]?.length) throw Error('이어진 가지나 기여가 있어 원본을 유지했어요.');
+    const drafts=saved.drafts.filter(item=>item!==draft);
+    const branches=saved.branches.filter(item=>item!==branch);
+    const lab={...saved.lab};
+    for (const key of labCollections) lab[key]=lab[key].filter(item=>!same(item.ref));
+    try {localStorage.setItem(key,JSON.stringify({...saved,drafts,branches,lab}));}
+    catch {throw Error('브라우저가 변경을 저장하지 못했어요. 기록을 유지했어요.');}
+    Object.assign(saved.lab,lab);
+    Object.assign(saved,{drafts,branches});
+    if (draft) {
+      delete space[ref.space];
+      if (activeSpace===ref.space) {activeSpace=moneySeed.space;selected=moneySeed.node;}
+    } else {
+      const thread=space[ref.space];
+      thread.nodes=thread.nodes.filter(node=>node.id!==ref.node);
+      thread.edges=thread.edges.filter(([from,to])=>from!==ref.node && to!==ref.node);
+      if (activeSpace===ref.space && selected===ref.node) selected=branch.parent;
+    }
+    renderSpace();
   }
 
   function persist() {
@@ -518,12 +639,15 @@
   }
 
   function openSeed(seedId, {follow=false, from=explorationSeeds[seedIndex].id}={}) {
+    if (!seedsById.has(seedId)) return;
     if (follow && from!==seedId) seedTrail.push(from);
     else seedTrail.length=0;
     seedIndex=explorationSeeds.indexOf(seedsById.get(seedId));
     routesVisible=false;
     if (el('exploration-map').classList.contains('immersive')) immersive(false);
+    el('starter-library').open=true;
     showLab('discover'); focusLab();
+    workshop?.setContext(seedContext(seedId));
   }
 
   function seedPicker(seed) {
@@ -689,10 +813,18 @@
     return button;
   }
 
+  function routeClass(node) {
+    if (node.className==='open' || ['candidate','proposed_connection','connected_to'].includes(node.relation)) return 'open';
+    if (['contradicts','revived_from'].includes(node.relation) || /실패|반례|재탐사|보류/.test(node.status || node.kind)) return 'failure';
+    if (['assists','contribution'].includes(node.relation) || /기여/.test(node.status || node.kind)) return 'relay';
+    return '';
+  }
+
   function renderList() {
     const query = el('search-nodes').value.trim().toLowerCase();
     const onlyMine = el('own-only').checked;
-    const matches = space[activeSpace].nodes.filter(node => (!onlyMine || node.own) && `${node.title} ${node.kind}`.toLowerCase().includes(query));
+    const filter=el('path-filter').value;
+    const matches = space[activeSpace].nodes.filter(node => (!onlyMine || node.own) && (!filter || routeClass(node)===filter) && `${node.title} ${node.kind}`.toLowerCase().includes(query));
     el('list').replaceChildren(...matches.map(buttonFor));
     if (!matches.length) el('list').append(make('p','이 검색어로 찾은 생각이 없어.'));
     document.querySelectorAll('[data-node]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.node === selected)));
@@ -752,12 +884,12 @@
       el('details').insertBefore(source,evidence);
     }
     if (node.frame) {
-      const lens = make('section'); lens.append(make('h3',explorationMethods[node.method]),make('p',node.frame,'lineage-meta'));
+      const lens = make('section'); lens.append(make('h3',methodNotes.find(method=>method.id===node.method)?.title || '탐사 조건'),make('p',node.frame,'lineage-meta'));
       el('details').insertBefore(lens,evidence);
     }
     if (node.own) el('details').insertBefore(make('div','내가 보탠 생각 · 목록에서 다시 찾을 수 있어.','saved-note'),evidence);
     const adjacent = new Map();
-    const relationLabels = {derived_from:'파생', contribution:'기여', contradicts:'반례', tested_by:'시도 결과', connected_to:'연결 후보', candidate:'탐사 후보', combines:'결합'};
+    const relationLabels = {...labRelations, contribution:'기여', candidate:'탐사 후보'};
     for (const [from,to,kind,reason,type] of current.edges) {
       const neighbor = from===id ? to : to===id ? from : null;
       if (neighbor && !adjacent.has(neighbor)) {
@@ -767,8 +899,13 @@
         adjacent.set(neighbor,`${direction}${label} · ${note}`);
       }
     }
-    el('relation-section').hidden = !adjacent.size;
-    el('relation-heading').textContent = `왜 이어졌을까? · 연결 ${adjacent.size}개`;
+    const remoteParents=(node.lineage || []).filter(ref=>ref.space!==activeSpace && nodeContext(ref));
+    const remoteChildren=[...saved.drafts.map(draft=>({space:draft?.id,node:'draft',lineage:draft?.lineage,relation:draft?.route?.type})),
+      ...saved.branches.map(branch=>({space:branch?.space,node:branch?.id,lineage:branch?.route?.lineage,relation:branch?.route?.type}))]
+      .filter(ref=>ref.space!==activeSpace && ref.lineage?.some(parent=>parent.space===activeSpace && parent.node===id) && nodeContext(ref));
+    const crossCount=remoteParents.length+remoteChildren.length;
+    el('relation-section').hidden = !adjacent.size && !crossCount;
+    el('relation-heading').textContent = `왜 이어졌을까? · 연결 ${adjacent.size+crossCount}개`;
     el('relation-list').replaceChildren(...Array.from(adjacent, ([neighbor,reason]) => {
         const other = current.nodes.find(item => item.id===neighbor);
         const button = make('button',other.title,'jump neighbor');
@@ -776,6 +913,19 @@
         button.addEventListener('click',()=>{ select(neighbor); if(view==='map') graph.focus(neighbor); });
         const row = make('div'); row.append(button,make('span',reason,'edge-description'));
         return row;
+    }));
+    for (const [refs,direction] of [[remoteParents,'← 원래 단서'],[remoteChildren,'→ 이어진 탐사']]) {
+      for (const ref of refs) {
+        const row=make('div');
+        row.append(action(nodeContext(ref).title,()=>enterRecord(ref.space,ref.node)),make('span',direction+(ref.relation?' · '+(labRelations[ref.relation] || ref.relation):''),'edge-description'));
+        el('relation-list').append(row);
+      }
+    }
+    const context=nodeContext({space:activeSpace,node:id});
+    el('map-gaps').replaceChildren(...frontier(context,saved.lab).slice(0,4).map(gap=>{
+      const item=make('div',undefined,'work-map-gap');
+      item.append(action(gap.label,()=>{openWorkshop(context);workshop.openGap(gap);}),make('p',gap.why+' '+gap.next));
+      return item;
     }));
     const replies = saved.replies[`${activeSpace}/${selected}`] || [];
     el('replies').hidden = !replies.length;
@@ -837,6 +987,14 @@
   document.addEventListener('keydown', event => { if (event.key==='Escape' && !el('editor').open && el('exploration-map').classList.contains('immersive') && !event.defaultPrevented) immersive(false); });
   el('search-nodes').addEventListener('input', renderList);
   el('own-only').addEventListener('change', renderList);
+  el('path-filter').addEventListener('change', renderList);
+  function openWorkshop(context) {
+    if (el('exploration-map').classList.contains('immersive')) immersive(false);
+    workshop.setContext(context);
+    el('workshop-title').tabIndex=-1;
+    el('workshop-title').focus();
+  }
+  el('open-workshop-from-map').addEventListener('click',()=>openWorkshop(nodeContext({space:activeSpace,node:selected})));
   el('entry-kind').addEventListener('change', describeEntry);
   document.querySelectorAll('[data-lab]').forEach(button=>button.addEventListener('click',()=>showLab(button.dataset.lab)));
   el('try-example').addEventListener('click', event => {
@@ -868,6 +1026,7 @@
     const node=space[activeSpace].nodes.find(item=>item.id===selected);
     inputContext={space:activeSpace,node:selected,text:node.title,kind:node.kind};
     if (el('exploration-map').classList.contains('immersive')) immersive(false);
+    el('starter-library').open=true;
     showLab('explore'); focusLab();
   });
   el('cancel').addEventListener('click', () => el('editor').close());
@@ -891,13 +1050,26 @@
     persist();
     el('editor').close();
     showInvitation(false);
-    if (entryMode === 'draft') { showLab('explore'); focusLab(); }
+    if (entryMode === 'draft') {
+      showLab('explore');
+      if (el('starter-library').open) focusLab();
+      openWorkshop(nodeContext({space:activeSpace,node:selected}));
+    }
     else if (view==='map') graph.focus(selected);
   });
   el('entry-text').addEventListener('input', () => el('entry-text').setCustomValidity(''));
   renderSpace();
   showInvitation(false);
   showLab(labMode);
+  workshop=createWorkshop(el('workshop-root'),{
+    state:saved.lab, seeds:explorationSeeds, context:()=>seedContext(moneySeed.id),fromSeed:seedContext,fromRef:nodeContext,
+    records:()=>Object.entries(space).flatMap(([spaceId,thread])=>thread.nodes.filter(node=>node.own)
+      .map(node=>nodeContext({space:spaceId,node:node.id}))),
+    describe:context=>({id:context.id,title:context.title,traits:seedTraits(context.seed || context),
+      principle:context.observation || context.title,applies:'이 단서에 명시된 조건에서 비교',ref:{space:context.space,node:context.node,title:context.title}}),
+    add:workshopRecord,persist,openRecord:ref=>enterRecord(ref.space,ref.node),exportRecords,importRecords,
+    newSeed:()=>openEditor('draft'),removeRecord:removeOwnRecord
+  });
 </script>
 </body>
 </html>
