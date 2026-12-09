@@ -84,6 +84,13 @@ h1 em { color: var(--mint); font-style: normal; white-space: nowrap; }
 .article-list { color: var(--muted); padding-inline-start: 1.25rem; }
 .article-list li + li { margin-top: .5rem; }
 .article-list strong { color: var(--text); }
+.demo-figure { margin: 1rem 0; }
+.demo-figure video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: .55rem; background: #0e1117; }
+.demo-figure figcaption { margin-top: .45rem; color: var(--muted); font-size: .85rem; }
+.demo-resource { padding: .85rem 1rem; border-left: 2px solid var(--accent); background: var(--surface); }
+.article .demo-resource p { margin-top: .25rem; font-size: .9rem; }
+.demo-transcript { margin-top: .8rem; }
+.demo-transcript summary { cursor: pointer; }
 .article-table { width: 100%; margin-block: 1rem; border-collapse: collapse; font-size: .94rem; }
 .article-table caption { color: var(--muted); text-align: left; padding-bottom: .45rem; font-size: .85rem; }
 .article-table th, .article-table td { padding: .55rem .65rem; border-bottom: 1px solid var(--line); text-align: left; }
