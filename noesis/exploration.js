@@ -2,12 +2,12 @@ const explorationMethods = Object.freeze({
   perspective: '관점 전환', fusion: '이종 지식 융합', assumption: '전제 제거', purpose: '목적 역전', scale: '스케일 전환', decompose: '개념 해체', absence: '부재 탐사', counterfactual: '대안 세계 탐사', value: '가치 재발견', reverse: '역방향 탐사', evolution: '개념 진화', ripple: '연쇄 영향 탐사', serendipity: '우연의 설계', anomaly: '이상 징후 탐사', constraint: '제약의 재활용', meta: '메타 탐사'
 });
 
-const explorationSeeds = [
+const earlierDiscoverySeeds = [
   {
     id:'seabed', category:'관점 바꾸기', space:'fields', node:'fish',
     title:'물고기의 길은 누구의 하늘일까?',
     observation:'한 물고기가 해저 위를 지나간다. 위에서 보는 사람과 바닥에서 올려다보는 가상의 관찰자는 같은 움직임의 다른 부분을 알아차릴 수 있다.',
-    status:'사고실험', limit:'소라게가 실제로 무엇을 인식하는지는 확인하지 않았다.',
+    status:'사고실험', origin:'사용자와 ChatGPT가 나눈 질문을 재구성', limit:'소라게가 실제로 무엇을 인식하는지는 확인하지 않았다.',
     routes:[
       {id:'fish-floor', method:'perspective', title:'관찰자의 눈을 바닥에 놓아보기', frame:'물고기의 경로 → 해저에서 보이는 그림자와 가려짐', question:'수영과 비행이라는 이름을 잠시 빼면, 두 위치에서 각각 무엇을 기록하게 될까?', next:'같은 영상을 위와 아래에서 본다고 상상하고, 두 관찰 기록이 일치하는 부분을 표시해봐.', status:'사고실험'},
       {id:'fish-map', method:'fusion', combines:'mobility', title:'서로 다른 몸에는 서로 다른 길이 필요할까?', frame:'관찰 위치의 차이 → 이동할 수 있는 범위의 차이', question:'같은 평면도라도 턱을 넘는 장난감과 넘지 못하는 장난감의 이동 지도는 어떻게 다를까?', next:'종이 위에 문턱을 하나 표시하고, 두 이동 조건에 맞는 경로를 각각 그려봐.', status:'미검증 가설'},

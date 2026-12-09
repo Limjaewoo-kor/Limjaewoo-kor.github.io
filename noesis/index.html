@@ -276,6 +276,13 @@
   .lab-route .jump { margin-top:8px; }
   .lab-route .btn { margin-top:10px; min-height:38px; white-space:normal; }
   .lineage-meta { margin-top:6px; color:#d7c2ec; font-size:13px; }
+  .seed-picker { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-bottom:12px; font-size:13px; color:var(--muted); }
+  .seed-picker select { max-width:min(100%,34rem); border:1px solid #77628b; border-radius:8px; background:#292039; color:var(--ink); padding:6px 8px; }
+  .seed-trail { margin:0 0 8px; }
+  .seed-resources { max-width:95ch; }
+  .seed-resources a { display:inline-block; margin-top:7px; color:var(--purple); }
+  .seed-resources h3 { margin-top:8px; }
+  .seed-resources .lab-controls { margin-top:8px; }
   .condition-demo { margin-top:12px; padding:10px 0; border-block:1px solid var(--line); }
   .condition-demo select { max-width:100%; border:1px solid #77628b; border-radius:8px; background:#292039; color:var(--ink); padding:6px; }
   .condition-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; margin:9px 0; max-width:238px; }
@@ -356,6 +363,7 @@
 </dialog>
 <script src="constellation.js"></script>
 <script src="exploration.js"></script>
+<script src="discovery-seeds.js"></script>
 <script>
   const space = {
     workarounds: { label:'질문에서 시작', title:'숨은 문제를 어디서 찾을까?', focus:'hypothesis', nodes:[
@@ -394,6 +402,22 @@
     ['story-return','story-sight','related','시도 결과가 처음 경험을 남긴 사람에게 돌아가 다음 질문이 생겼어.']
   );
 
+  const seedsById = new Map(explorationSeeds.map(seed=>[seed.id,seed]));
+  for (const seed of explorationSeeds) {
+    const current=space[seed.space];
+    let node=current.nodes.find(item=>item.id===seed.node);
+    if (!node) {
+      const [x,y]=seed.position;
+      node={id:seed.node,x,y,color:'#d4adff',level:1,kind:seed.status,title:seed.title,body:seed.observation,evidence:seed.limit,next:seed.routes[0].next};
+      current.nodes.push(node);
+    }
+    node.seedId=seed.id;
+  }
+  for (const link of discoveryLinks) {
+    const from=seedsById.get(link.from), to=seedsById.get(link.to);
+    if (from.space===to.space) space[from.space].edges.push([from.node,to.node,'related',`${link.reason} ${link.question}`,'connected_to']);
+  }
+
   const el = id => document.getElementById(id);
   const key = 'noesis-first-step-preview';
   const relationPreference = `${key}-relations-open`;
@@ -404,11 +428,12 @@
   });
   let saved = { drafts:[], replies:{}, branches:[] };
   let activeSpace = 'fields';
-  let selected = 'fish';
+  let selected = moneySeed.node;
   let view = 'map';
   let entryMode = 'branch';
   let labMode = 'discover';
   let seedIndex = 0;
+  const seedTrail = [];
   let routesVisible = false;
   let inputContext;
   const graph = constellationView(el('constellation'), id => select(id), zoom => { el('zoom-level').textContent = zoom; });
@@ -441,13 +466,13 @@
     }
     const route = entry.route;
     const node = {id:entry.id, x, y, own:!entry.example, color:entry.example?'#d9b5ff':'#ffcf90', kind:entry.kind, title:entry.text, body:entry.example?'이 생각을 다른 방향으로 이어보는 예시 질문이야.':'네가 직접 이어 붙인 생각이야.', evidence:entry.example?'사전에 작성한 예시':'사용자가 남긴 기록 · 사실 여부는 별도로 확인하지 않았어.', next:'이 생각으로 다른 관찰이나 시도를 이어갈 수 있어.'};
-    if (route) Object.assign(node,{body:route.question, evidence:route.source === 'curated' ? '사전에 작성한 예시' : '이 브라우저에서 입력과 탐사 규칙을 조합한 방향', next:route.next, frame:route.frame, method:route.method, status:route.status});
+    if (route) Object.assign(node,{body:route.question, evidence:route.source === 'curated' ? '사전에 작성한 예시' : '이 브라우저에서 입력과 탐사 규칙을 조합한 방향', next:route.next, frame:route.frame, method:route.method, status:route.status, target:route.target, sourceSeed:route.sourceSeed});
     current.nodes.push(node);
     const relations = {'관찰한 사례':['contribution','이 질문에 관찰을 보탰어.'],'반례':['contradicts','다른 경험을 통해 기존 해석에 반대해.'],'직접 해본 결과':['tested_by','이 생각을 시도한 결과를 작성자가 남겼어. 결과는 별도로 확인하지 않았어.'],'실패한 시도':['tested_by','시도한 조건과 실패를 작성자가 남겼어.'],'다른 관점':['derived_from','같은 상황을 다르게 해석했어.'],'새로운 질문':['derived_from','이 생각에서 다음 질문이 나왔어.']};
     const [type,reason] = route ? ['derived_from',`${explorationMethods[route.method]}으로 기준을 바꿨어. ${route.frame}`] : entry.example ? ['candidate','사전에 작성한 방향이야.'] : relations[entry.kind] || ['contribution','이 탐사에 직접 보탠 단서야.'];
     current.edges.push([parent.id, entry.id, route || entry.example ? 'open' : '',reason,type]);
     if (route?.combines && current.nodes.some(node=>node.id===route.combines)) {
-      current.edges.push([route.combines,entry.id,'related','이동 능력에 따라 도달할 수 있는 공간이 달라진다는 관점을 더했어.','combines']);
+      current.edges.push([route.combines,entry.id,'related',route.combineReason || '이동 능력에 따라 도달할 수 있는 공간이 달라진다는 관점을 더했어.','combines']);
     }
   }
   saved.branches.forEach(attachBranch);
@@ -492,11 +517,61 @@
     heading.tabIndex=-1; heading.focus();
   }
 
+  function openSeed(seedId, {follow=false, from=explorationSeeds[seedIndex].id}={}) {
+    if (follow && from!==seedId) seedTrail.push(from);
+    else seedTrail.length=0;
+    seedIndex=explorationSeeds.indexOf(seedsById.get(seedId));
+    routesVisible=false;
+    if (el('exploration-map').classList.contains('immersive')) immersive(false);
+    showLab('discover'); focusLab();
+  }
+
+  function seedPicker(seed) {
+    const label=make('label','탐사 주제 고르기','seed-picker');
+    const chooser=make('select');
+    for (const item of explorationSeeds) {
+      const option=make('option',item.title); option.value=item.id;
+      chooser.append(option);
+    }
+    chooser.value=seed.id;
+    chooser.addEventListener('change',()=>openSeed(chooser.value));
+    label.append(chooser);
+    return label;
+  }
+
+  function seedEvidence(seed) {
+    const resources=make('details',undefined,'seed-resources flow');
+    resources.append(make('summary','확인한 자료와 해석의 한계'));
+    for (const fact of seed.facts) {
+      const link=make('a',fact.label); link.href=fact.url;
+      resources.append(make('h3',fact.title),make('p',fact.text),make('p',fact.caveat),link);
+    }
+    return resources;
+  }
+
+  function renderSeedLinks(seed) {
+    const links=discoveryLinks.filter(link=>link.from===seed.id || link.to===seed.id);
+    const panel=make('details',undefined,'seed-resources flow');
+    panel.append(make('summary',`다른 주제로 이어가기 · ${links.length}갈래`));
+    const cards=make('div',undefined,'lab-lines');
+    for (const link of links) {
+      const target=seedsById.get(link.from===seed.id ? link.to : link.from);
+      const card=make('article',undefined,'lab-route');
+      const route={id:link.id, method:'fusion', title:link.question, frame:link.reason, question:link.question, next:link.next, status:'연결 후보', target:target.id, combines:target.space===seed.space ? target.node : undefined, combineReason:link.reason};
+      card.append(make('span','연결 후보','tag'),make('strong',link.question),make('p',link.reason),make('p',`첫걸음 · ${link.next}`));
+      const actions=make('div',undefined,'lab-controls');
+      actions.append(action('이 질문을 지도에 남기기',()=>attachRoute(seed,route,'curated')),action(`${target.title} 살펴보기`,()=>openSeed(target.id,{follow:true})));
+      card.append(actions); cards.append(card);
+    }
+    panel.append(cards);
+    return panel;
+  }
+
   function attachRoute(context, route, source) {
     activeSpace=context.space; selected=context.node;
     const routeKey=`${context.id || context.node}/${route.id}`;
     const prior=saved.branches.find(entry=>entry.space===activeSpace && entry.parent===selected && entry.routeKey===routeKey);
-    const id=prior?.id || appendBranch(route.title,route.status,{example:source==='curated',route:{...route,source},routeKey});
+    const id=prior?.id || appendBranch(route.title,route.status,{example:source==='curated',route:{...route,source,sourceSeed:context.id},routeKey});
     if (!prior) persist();
     enterRecord(activeSpace,id);
   }
@@ -553,10 +628,30 @@
     const controls=make('div',undefined,'lab-controls');
     if (mode==='discover') {
       const seed=explorationSeeds[seedIndex];
-      content.replaceChildren(make('span',`${seed.category} · ${seed.status}`,'tag'),make('h2',seed.title),make('p',seed.observation),make('p',seed.limit,'lab-limit'));
-      controls.append(action(routesVisible?'탐사 방향 접기':'다른 방식으로 바라보기',()=>{ routesVisible=!routesVisible; showLab(mode); el('lab-content').querySelector('button').focus(); },'primary'),action('다른 단서 만나기',()=>{ seedIndex=(seedIndex+1)%explorationSeeds.length; routesVisible=false; showLab(mode); focusLab(); }),action('처음 생각이 나온 곳 보기',()=>enterRecord(seed.space,seed.node)));
+      content.replaceChildren(seedPicker(seed));
+      if (seedTrail.length) {
+        const back=make('div',undefined,'seed-trail');
+        back.append(action('이전 단서로 돌아가기',()=>{ seedIndex=explorationSeeds.indexOf(seedsById.get(seedTrail.pop())); routesVisible=false; showLab(mode); focusLab(); }));
+        content.append(back);
+      }
+      content.append(make('span',`${seed.category} · ${seed.status}`,'tag'),make('h2',seed.title),make('p',seed.observation),make('p',seed.limit,'lab-limit'),make('p',seed.origin || '기존에 준비한 공개 탐사 예시','source'));
+      controls.append(action(routesVisible?'탐사 방향 접기':'다른 방식으로 바라보기',()=>{ routesVisible=!routesVisible; showLab(mode); content.querySelector('.lab-controls button').focus(); },'primary'),action('다른 단서 만나기',()=>openSeed(explorationSeeds[(seedIndex+1)%explorationSeeds.length].id)),action('처음 생각이 나온 곳 보기',()=>enterRecord(seed.space,seed.node)));
       content.append(controls);
-      if (routesVisible) content.append(renderRoutes(seed,seed.routes,'curated'));
+      if (routesVisible) {
+        if (seed.questions) {
+          const questions=make('ul',undefined,'seed-resources');
+          seed.questions.forEach(question=>questions.append(make('li',question)));
+          content.append(questions);
+        }
+        content.append(renderRoutes(seed,seed.routes,'curated'));
+      }
+      if (seed.facts) content.append(seedEvidence(seed));
+      if (discoveryLinks.some(link=>link.from===seed.id || link.to===seed.id)) content.append(renderSeedLinks(seed));
+      if (seed.assist) {
+        const support=make('details',undefined,'seed-resources flow');
+        support.append(make('summary','이 탐사에 무엇을 보탤 수 있을까?'),make('p',seed.assist),action('경험이나 반례 보태기',()=>enterRecord(seed.space,seed.node)));
+        content.append(support);
+      }
     } else if (mode==='explore') {
       content.replaceChildren(make('h2',inputContext?'이 단서는 어디로 이어질까?':'질문이 되기 전의 생각도 괜찮아.'));
       content.append(make('p',inputContext?inputContext.text:'오늘 본 이상한 장면, 실패한 시도, 쓰임을 바꾸고 싶은 도구에서 시작할 수 있어.'));
@@ -570,6 +665,7 @@
       content.replaceChildren(make('span','가상의 탐사 기회','tag'),make('h2','여기서 한 사람이 더 보면 달라질 수 있어.'),make('p','열린 탐사에 경험, 반례, 시도 결과를 보태봐. 무엇을 확인하려는 탐사인지부터 볼 수 있어.'));
       const opportunities=make('div',undefined,'lab-lines');
       for (const [spaceId,nodeId,title,need] of [
+        [moneySeed.space,moneySeed.node,moneySeed.title,moneySeed.assist],
         ['workarounds','hypothesis','다들 자기 요령으로 해결하는 일','같은 방법을 쓰지만 이유가 다르거나, 아예 필요 없었던 경험을 찾고 있어.'],
         ['fields','fish','같은 현상, 다른 관찰자','관찰 위치나 몸의 조건 때문에 완전히 다른 장면을 본 사례가 필요해.'],
         ['workarounds','story-question','힘보다 미끄러움이 문제일까?','순서를 바꾸거나, 잡는 면을 바꿔본 경험에서 어떤 차이가 났는지 알고 싶어.']
@@ -639,6 +735,7 @@
     graph.select(id);
     const evidence = make('section'); evidence.append(make('h3','근거와 확인 상태'), make('p',node.evidence));
     const next = make('section'); next.append(make('h3','어디서 이어갈까'), make('p',node.next));
+    if (node.target) next.append(action('이어진 단서에서 다시 탐사하기',()=>openSeed(node.target,{follow:true,from:node.sourceSeed})));
     if (node.jump) {
       const jump = make('button','탐사 방향 열기 →','jump');
       jump.type = 'button';
@@ -646,6 +743,14 @@
       next.append(jump);
     }
     el('details').replaceChildren(make('span',node.kind,'tag'), make('h2',node.title), make('p',node.body), evidence, next);
+    const catalogSeed=seedsById.get(node.seedId);
+    if (catalogSeed) {
+      const source=make('section');
+      source.append(action('탐사 단서와 갈래 보기',()=>openSeed(catalogSeed.id)));
+      if (catalogSeed.assist) source.append(make('p',catalogSeed.assist));
+      if (catalogSeed.facts) source.append(seedEvidence(catalogSeed));
+      el('details').insertBefore(source,evidence);
+    }
     if (node.frame) {
       const lens = make('section'); lens.append(make('h3',explorationMethods[node.method]),make('p',node.frame,'lineage-meta'));
       el('details').insertBefore(lens,evidence);
