@@ -1,4 +1,4 @@
-# 임재우의 작업노트
+# 작업노트
 
 [limjaewoo-kor.github.io](https://limjaewoo-kor.github.io/)의 정적 사이트입니다.
 
