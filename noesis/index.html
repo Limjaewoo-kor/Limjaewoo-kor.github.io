@@ -255,6 +255,34 @@
   .private-map .detail .secondary { border-color:#514663; background:#232036; color:#d8cbe8; }
   #editor[data-mode="draft"] { border-color:#484158; }
   #editor[data-mode="draft"] textarea,#editor[data-mode="draft"] select { background:#121320; border-color:#554c66; }
+  .opening { align-items:center; }
+  .opening h1 { max-width:23ch; font-size:clamp(34px,5vw,67px); }
+  .opening p { max-width:52ch; }
+  .lab { margin-bottom:22px; padding:clamp(15px,2.7vw,34px); border:1px solid #43365c; border-radius:24px; background:radial-gradient(ellipse at 96% 0%,#302449 0,transparent 56%),#18172a; }
+  .lab-nav { display:flex; flex-wrap:wrap; gap:7px; padding-bottom:17px; border-bottom:1px solid var(--line); }
+  .lab-nav button,.lab-controls .secondary { border-color:#554567; background:#211c32; color:#e3d3f5; }
+  .lab-nav [aria-pressed="true"] { border-color:#997abf; background:#3c2d58; color:#fff; }
+  .lab-content { padding-top:18px; }
+  .lab-content h2 { margin:5px 0 7px; font-size:clamp(22px,3vw,36px); letter-spacing:-.045em; line-height:1.22; }
+  .lab-content p { max-width:70ch; color:var(--muted); }
+  .lab-content .lab-limit { margin-top:7px; font-size:13px; }
+  .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:17px; }
+  .lab-controls .btn { white-space:normal; text-align:center; }
+  .lab-lines { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:10px; margin-top:16px; }
+  .lab-route { display:block; border:1px solid #4a3b5e; border-radius:14px; padding:13px; background:#201a32; }
+  .lab-route strong,.lab-route span { display:block; }
+  .lab-route strong { margin:5px 0; }
+  .lab-route span,.lab-route p { font-size:13px; }
+  .lab-route .jump { margin-top:8px; }
+  .lab-route .btn { margin-top:10px; min-height:38px; white-space:normal; }
+  .lineage-meta { margin-top:6px; color:#d7c2ec; font-size:13px; }
+  .condition-demo { margin-top:12px; padding:10px 0; border-block:1px solid var(--line); }
+  .condition-demo select { max-width:100%; border:1px solid #77628b; border-radius:8px; background:#292039; color:var(--ink); padding:6px; }
+  .condition-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; margin:9px 0; max-width:238px; }
+  .condition-grid i { aspect-ratio:1; border-radius:3px; background:#343048; display:grid; place-items:center; font-size:12px; font-style:normal; color:#fff; }
+  .condition-grid .reachable { background:#326558; }
+  .condition-grid .threshold { background:#785120; }
+  @media (max-width:500px) { .lab { border-radius:16px; } .lab-nav button { padding:7px 10px; min-height:43px; font-size:13px; } .opening .hero-actions { width:100%; } }
   @media (max-width:760px) { .layout { grid-template-areas:'record' 'map'; } .detail { border-bottom:1px solid var(--line); } }
   @media (max-width:760px) { .layout.immersive { display:flex; flex-direction:column; } .immersive .map-panel { order:-1; } }
 </style>
@@ -264,8 +292,16 @@
   <header><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span>NOESIS</div><nav class="top-links" aria-label="이동"><a href="../noesis.html">탐구 노트</a><a href="#explorations">생각 둘러보기</a></nav></header>
   <main>
     <section class="opening" aria-labelledby="intro-title">
-      <div><h1 id="intro-title">요즘, 뭐가 <em>궁금해?</em></h1><p>누군가 남긴 질문에 네 경험 한 줄을 보태봐. 그 한 줄이 또 다른 사람의 시작이 될 수 있어.</p></div>
-      <div class="hero-actions"><button class="btn primary" id="new-exploration" type="button">내 질문 남기기 <span aria-hidden="true">✦</span></button><a class="btn secondary" id="try-example" href="#exploration-map">지도 둘러보기 <span aria-hidden="true">↓</span></a></div>
+      <div><h1 id="intro-title">아직 묻지 않은 쪽으로 <em>한 걸음.</em></h1><p>낯선 단서 하나를 만나고, 보는 방식을 바꾸거나, 누군가의 다음 시도를 도와봐.</p></div>
+      <div class="hero-actions"><a class="btn secondary" id="try-example" href="#exploration-map">탐사 지도 보기 <span aria-hidden="true">↓</span></a></div>
+    </section>
+    <section class="lab" id="exploration-lab" aria-label="첫걸음 탐사">
+      <nav class="lab-nav" aria-label="탐사 시작 방법">
+        <button class="btn" type="button" data-lab="discover" aria-pressed="true">낯선 단서 만나기</button>
+        <button class="btn" type="button" data-lab="explore" aria-pressed="false">내 단서 탐사하기</button>
+        <button class="btn" type="button" data-lab="contribute" aria-pressed="false">다른 탐사 이어가기</button>
+      </nav>
+      <div id="lab-content" class="lab-content"></div>
     </section>
     <div class="layout" id="exploration-map">
       <article class="panel detail" aria-label="선택한 기록">
@@ -286,14 +322,14 @@
           </details>
         </div>
         <div id="selected-record" hidden>
-          <button class="jump" id="back-invitation" type="button">← 처음 질문으로</button>
+          <button class="jump" id="back-invitation" type="button">경험을 기다리는 질문 보기 ↗</button>
           <div id="details"></div>
           <section id="relation-section" hidden><details class="details-links" id="relation-disclosure"><summary id="relation-heading"></summary><div id="relation-list"></div></details></section>
           <section id="replies" hidden><h3>내가 전에 보탠 기록</h3><div id="reply-list"></div></section>
           <div class="next-actions" id="next-actions">
             <button class="btn primary" id="contribute" type="button">내 경험 한 줄 보태기</button>
             <div class="quick-ways" id="quick-ways"><button type="button" data-contribution="반례">내 경우엔 달랐어</button><button type="button" data-contribution="직접 해본 결과">직접 해봤어</button><button type="button" data-contribution="새로운 질문">다른 질문이 떠올랐어</button></div>
-            <button class="btn secondary" id="suggest" type="button">예시 질문 세 개 열기</button>
+            <button class="btn secondary" id="suggest" type="button">이 단서 다시 탐사하기</button>
           </div>
         </div>
       </article>
@@ -312,14 +348,14 @@
   <form id="entry-form">
     <h2 id="editor-title"></h2>
     <label for="entry-kind">무엇을 남길까요?</label>
-    <select id="entry-kind"><option>관찰한 사례</option><option>반례</option><option>다른 관점</option><option>직접 해본 결과</option><option>새로운 질문</option></select>
+    <select id="entry-kind"><option>관찰한 사례</option><option>떠오른 생각</option><option>실패한 시도</option><option>기술이나 도구</option><option>반례</option><option>다른 관점</option><option>직접 해본 결과</option><option>새로운 질문</option></select>
     <label for="entry-text" id="entry-prompt">어떤 생각이 떠올랐어?</label><textarea id="entry-text" rows="4" maxlength="350" required></textarea>
-    <label for="entry-scope">공유 범위 미리보기</label><select id="entry-scope"><option>나만 보기</option><option>초대한 사람</option><option>공개</option></select>
-    <p>입력한 내용은 이 브라우저에만 저장돼요. 공개를 선택해도 다른 사람에게 전송되지 않아요.</p>
+    <p>이 체험에서 남긴 기록은 이 브라우저에만 저장돼요.</p>
     <div class="actions"><button type="button" class="btn" id="cancel">취소</button><button type="submit" class="btn primary">기록 남기기</button></div>
   </form>
 </dialog>
 <script src="constellation.js"></script>
+<script src="exploration.js"></script>
 <script>
   const space = {
     workarounds: { label:'질문에서 시작', title:'숨은 문제를 어디서 찾을까?', focus:'hypothesis', nodes:[
@@ -339,6 +375,13 @@
     ], edges:[['first','change'],['fish','change'],['change','compare'],['change','together','open'],['first','compare','related'],['fish','together','open']] }
   };
   Object.values(space).forEach(addConstellations);
+  space.fields.nodes.push({id:'mobility',x:96,y:-139,kind:'탐사 관점',title:'몸에 따라 달라지는 이동 조건',body:'같은 공간도 넘을 수 있는 문턱, 통과할 수 있는 폭, 움직일 수 있는 방향에 따라 다르게 읽을 수 있어.',evidence:'단순화한 이동 조건을 비교하기 위한 설명',next:'같은 평면도에서 이동 조건만 두 가지로 나눠봐.'});
+  space.fields.edges.push(['fish','mobility','related','관찰자의 위치에 따른 차이를 이동 능력에 따른 차이와 비교해볼 수 있어.','connected_to']);
+  for (const [seedId, x, y, anchor] of [['handoff',-105,126,'together'],['meet',118,102,'compare']]) {
+    const seed=explorationSeeds.find(item=>item.id===seedId);
+    space.fields.nodes.push({id:seed.node,x,y,kind:seed.status,title:seed.title,body:seed.observation,evidence:seed.limit,next:seed.routes[0].next});
+    space.fields.edges.push([anchor,seed.node,'related','서로 다른 조건에서 같은 생각을 이어가는 방식을 비교하는 후보야.','connected_to']);
+  }
   space.workarounds.nodes.push(
     {id:'story-sight',x:-83,y:88,color:'#9aebc4',kind:'가상 관찰',title:'고무장갑을 끼면 병이 잘 열려',body:'병뚜껑을 맨손으로 돌리다 실패하면 고무장갑을 끼는 생활 습관을 누군가 한 줄 남겼다고 가정해봐.',evidence:'대화 속 사례를 바탕으로 만든 가상 기여 · 일상',next:'장갑이 도움이 되는 이유에는 어떤 설명이 있을까?'},
     {id:'story-question',x:32,y:167,color:'#d8b4ff',kind:'가상 후속 질문',title:'힘보다 미끄러움이 문제일까?',body:'이 사례를 본 제품 디자이너가 “힘을 더 쓰는 도구보다, 덜 미끄러운 표면을 만드는 편이 나을까?”라고 물어.',evidence:'가상 기여 · 제품 디자인',next:'같은 뚜껑을 손에 닿는 표면만 바꿔 비교해봐.'},
@@ -360,10 +403,14 @@
     try { localStorage.setItem(relationPreference, String(disclosure.open)); } catch { /* Keep the current state in memory. */ }
   });
   let saved = { drafts:[], replies:{}, branches:[] };
-  let activeSpace = 'workarounds';
-  let selected = space[activeSpace].focus;
+  let activeSpace = 'fields';
+  let selected = 'fish';
   let view = 'map';
   let entryMode = 'branch';
+  let labMode = 'discover';
+  let seedIndex = 0;
+  let routesVisible = false;
+  let inputContext;
   const graph = constellationView(el('constellation'), id => select(id), zoom => { el('zoom-level').textContent = zoom; });
 
   try {
@@ -373,7 +420,7 @@
 
   function addDraft(draft) {
     space[draft.id] = { label:'내 기록', title:draft.text.slice(0,45), focus:'draft', personal:true, nodes:[
-      {id:'draft', x:0, y:0, origin:true, color:'#b7a2d2', kind:draft.kind, title:draft.text, body:'직접 추가한 탐사 기록', evidence:`공유 범위 미리보기 · ${draft.scope}`, next:'이 기록을 바탕으로 다른 관점이나 실제 사례를 이어 붙일 수 있어.'}
+      {id:'draft', x:0, y:0, origin:true, color:'#b7a2d2', kind:draft.kind, title:draft.text, body:'직접 남긴 탐사 단서', evidence:'사용자가 남긴 기록 · 이 브라우저에만 저장됨', next:'이 단서로 다른 관점이나 실제로 확인할 일을 찾아봐.'}
     ], edges:[] };
   }
   saved.drafts.forEach(addDraft);
@@ -392,15 +439,22 @@
       y = parent.y + Math.sin(angle)*distance;
       if (current.nodes.every(node => Math.hypot(node.x-x,node.y-y)>54)) break;
     }
-    current.nodes.push({id:entry.id, x, y, own:!entry.example, color:entry.example?'#d9b5ff':'#ffcf90', kind:entry.kind, title:entry.text, body:entry.example?'이 생각을 다른 방향으로 이어보는 예시 질문이야.':'네가 직접 이어 붙인 생각이야.', evidence:entry.example?'정해 둔 탐사 질문 예시':`이 브라우저에 남긴 기록 · ${entry.scope || '나만 보기'}`, next:'이 질문을 바탕으로 다시 가지를 붙일 수 있어.'});
-    const reasons = {'관찰한 사례':'이 질문에 직접 겪은 일을 보탰어.','반례':'이 생각이 모든 경우에 맞는지 의심하게 하는 다른 경험이야.','직접 해본 결과':'이 생각을 실제로 시도하고 결과를 돌려줬어.','다른 관점':'같은 상황을 다르게 해석해봤어.','새로운 질문':'이 생각에서 다음 질문을 꺼냈어.'};
-    current.edges.push([parent.id, entry.id, entry.example ? 'open' : '',entry.example ? '정해 둔 탐사 방식에서 열린 예시 질문이야.' : reasons[entry.kind]]);
+    const route = entry.route;
+    const node = {id:entry.id, x, y, own:!entry.example, color:entry.example?'#d9b5ff':'#ffcf90', kind:entry.kind, title:entry.text, body:entry.example?'이 생각을 다른 방향으로 이어보는 예시 질문이야.':'네가 직접 이어 붙인 생각이야.', evidence:entry.example?'사전에 작성한 예시':'사용자가 남긴 기록 · 사실 여부는 별도로 확인하지 않았어.', next:'이 생각으로 다른 관찰이나 시도를 이어갈 수 있어.'};
+    if (route) Object.assign(node,{body:route.question, evidence:route.source === 'curated' ? '사전에 작성한 예시' : '이 브라우저에서 입력과 탐사 규칙을 조합한 방향', next:route.next, frame:route.frame, method:route.method, status:route.status});
+    current.nodes.push(node);
+    const relations = {'관찰한 사례':['contribution','이 질문에 관찰을 보탰어.'],'반례':['contradicts','다른 경험을 통해 기존 해석에 반대해.'],'직접 해본 결과':['tested_by','이 생각을 시도한 결과를 작성자가 남겼어. 결과는 별도로 확인하지 않았어.'],'실패한 시도':['tested_by','시도한 조건과 실패를 작성자가 남겼어.'],'다른 관점':['derived_from','같은 상황을 다르게 해석했어.'],'새로운 질문':['derived_from','이 생각에서 다음 질문이 나왔어.']};
+    const [type,reason] = route ? ['derived_from',`${explorationMethods[route.method]}으로 기준을 바꿨어. ${route.frame}`] : entry.example ? ['candidate','사전에 작성한 방향이야.'] : relations[entry.kind] || ['contribution','이 탐사에 직접 보탠 단서야.'];
+    current.edges.push([parent.id, entry.id, route || entry.example ? 'open' : '',reason,type]);
+    if (route?.combines && current.nodes.some(node=>node.id===route.combines)) {
+      current.edges.push([route.combines,entry.id,'related','이동 능력에 따라 도달할 수 있는 공간이 달라진다는 관점을 더했어.','combines']);
+    }
   }
   saved.branches.forEach(attachBranch);
 
-  function appendBranch(text, kind, example=false, scope='나만 보기') {
+  function appendBranch(text, kind, {example=false, route, routeKey} = {}) {
     const id = `branch-${Date.now()}-${saved.branches.length}`;
-    const entry = { id, text, kind, example, scope, space:activeSpace, parent:selected };
+    const entry = { id, text, kind, example, route, routeKey, space:activeSpace, parent:selected };
     saved.branches.push(entry);
     attachBranch(entry);
     return id;
@@ -416,6 +470,116 @@
     if (content) element.textContent = content;
     if (className) element.className = className;
     return element;
+  }
+
+  function action(label, run, style='secondary') {
+    const button = make('button',label,`btn ${style}`);
+    button.type='button';
+    button.addEventListener('click',run);
+    return button;
+  }
+
+  function enterRecord(spaceId, nodeId) {
+    activeSpace=spaceId; selected=nodeId;
+    setView('map'); renderSpace(); select(nodeId); graph.focus(nodeId);
+    if (matchMedia('(max-width:760px)').matches) {
+      const heading=el('details').querySelector('h2'); heading.tabIndex=-1; heading.focus();
+    } else focusMap();
+  }
+
+  function focusLab() {
+    const heading = el('lab-content').querySelector('h2');
+    heading.tabIndex=-1; heading.focus();
+  }
+
+  function attachRoute(context, route, source) {
+    activeSpace=context.space; selected=context.node;
+    const routeKey=`${context.id || context.node}/${route.id}`;
+    const prior=saved.branches.find(entry=>entry.space===activeSpace && entry.parent===selected && entry.routeKey===routeKey);
+    const id=prior?.id || appendBranch(route.title,route.status,{example:source==='curated',route:{...route,source},routeKey});
+    if (!prior) persist();
+    enterRecord(activeSpace,id);
+  }
+
+  function renderRoutes(context, routes, source) {
+    const list=make('div',undefined,'lab-lines');
+    for (const route of routes) {
+      const card=make('article',undefined,'lab-route');
+      card.append(make('span',`${explorationMethods[route.method]} · ${route.status}`,'tag'),make('strong',route.title),make('p',route.frame));
+      const details=make('details',undefined,'flow');
+      details.append(make('summary','어떤 질문이 열릴까?'),make('p',route.question),make('p',`작은 첫걸음 · ${route.next}`),action('이 방향을 지도에 남기기',()=>attachRoute(context,route,source)));
+      if (route.id==='fish-map') details.insertBefore(conditionDemo(),details.lastChild);
+      card.append(details); list.append(card);
+    }
+    return list;
+  }
+
+  function conditionDemo() {
+    const wrapper=make('div',undefined,'condition-demo');
+    const label=make('label','모델의 이동 조건 ');
+    const control=make('select');
+    for (const [value,text] of [['blocked','문턱을 넘을 수 없음'],['cross','문턱을 넘을 수 있음']]) {
+      const option=make('option',text); option.value=value; control.append(option);
+    }
+    label.append(control);
+    const map=make('div',undefined,'condition-grid'); map.setAttribute('aria-hidden','true');
+    const result=make('p'); result.setAttribute('aria-live','polite');
+    wrapper.append(label,map,result);
+    const corridor=Array.from({length:21},(_,index)=>index);
+    const threshold=10;
+    function compare() {
+      const reached=new Set([7]);
+      const queue=[7];
+      for (const index of queue) {
+        const column=index%7;
+        const neighbors=[index-7,index+7,index-(column>0?1:0),index+(column<6?1:0)];
+        for (const next of neighbors) {
+          if (next<0 || next>=21 || reached.has(next)) continue;
+          if (next%7===3 && (next!==threshold || control.value==='blocked')) continue;
+          reached.add(next); queue.push(next);
+        }
+      }
+      map.replaceChildren(...corridor.map(index=>make('i',index===threshold?'◇':index===7?'●':'',index===threshold?'threshold':reached.has(index)?'reachable':'')));
+      result.textContent=`이 단순화한 모델에서 도달한 칸은 ${reached.size}개야. 실제 동물이나 로봇을 관찰한 결과는 아니야.`;
+    }
+    control.addEventListener('change',compare); compare();
+    return wrapper;
+  }
+
+  function showLab(mode) {
+    labMode=mode;
+    document.querySelectorAll('[data-lab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lab===mode)));
+    const content=el('lab-content');
+    const controls=make('div',undefined,'lab-controls');
+    if (mode==='discover') {
+      const seed=explorationSeeds[seedIndex];
+      content.replaceChildren(make('span',`${seed.category} · ${seed.status}`,'tag'),make('h2',seed.title),make('p',seed.observation),make('p',seed.limit,'lab-limit'));
+      controls.append(action(routesVisible?'탐사 방향 접기':'다른 방식으로 바라보기',()=>{ routesVisible=!routesVisible; showLab(mode); el('lab-content').querySelector('button').focus(); },'primary'),action('다른 단서 만나기',()=>{ seedIndex=(seedIndex+1)%explorationSeeds.length; routesVisible=false; showLab(mode); focusLab(); }),action('처음 생각이 나온 곳 보기',()=>enterRecord(seed.space,seed.node)));
+      content.append(controls);
+      if (routesVisible) content.append(renderRoutes(seed,seed.routes,'curated'));
+    } else if (mode==='explore') {
+      content.replaceChildren(make('h2',inputContext?'이 단서는 어디로 이어질까?':'질문이 되기 전의 생각도 괜찮아.'));
+      content.append(make('p',inputContext?inputContext.text:'오늘 본 이상한 장면, 실패한 시도, 쓰임을 바꾸고 싶은 도구에서 시작할 수 있어.'));
+      controls.append(action(inputContext?'새 단서로 시작하기':'내 단서 남기기',()=>openEditor('draft'),'primary'));
+      content.append(controls);
+      if (inputContext) {
+        content.append(make('p','입력한 단서와 탐사 규칙을 이 브라우저에서 조합한 질문이야.','lab-limit'));
+        content.append(renderRoutes(inputContext,localExplorationRoutes(inputContext.text,inputContext.kind),'local'));
+      }
+    } else {
+      content.replaceChildren(make('span','가상의 탐사 기회','tag'),make('h2','여기서 한 사람이 더 보면 달라질 수 있어.'),make('p','열린 탐사에 경험, 반례, 시도 결과를 보태봐. 무엇을 확인하려는 탐사인지부터 볼 수 있어.'));
+      const opportunities=make('div',undefined,'lab-lines');
+      for (const [spaceId,nodeId,title,need] of [
+        ['workarounds','hypothesis','다들 자기 요령으로 해결하는 일','같은 방법을 쓰지만 이유가 다르거나, 아예 필요 없었던 경험을 찾고 있어.'],
+        ['fields','fish','같은 현상, 다른 관찰자','관찰 위치나 몸의 조건 때문에 완전히 다른 장면을 본 사례가 필요해.'],
+        ['workarounds','story-question','힘보다 미끄러움이 문제일까?','순서를 바꾸거나, 잡는 면을 바꿔본 경험에서 어떤 차이가 났는지 알고 싶어.']
+      ]) {
+        const card=make('article',undefined,'lab-route');
+        card.append(make('strong',title),make('p',need),action('맥락 보고 이어가기',()=>enterRecord(spaceId,nodeId)));
+        opportunities.append(card);
+      }
+      content.append(opportunities);
+    }
   }
 
   function buttonFor(node) {
@@ -473,7 +637,7 @@
     const node = current.nodes.find(item => item.id === id);
     document.querySelectorAll('[data-node]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.node === selected)));
     graph.select(id);
-    const evidence = make('section'); evidence.append(make('h3','어디까지 확인했나'), make('p',node.evidence));
+    const evidence = make('section'); evidence.append(make('h3','근거와 확인 상태'), make('p',node.evidence));
     const next = make('section'); next.append(make('h3','어디서 이어갈까'), make('p',node.next));
     if (node.jump) {
       const jump = make('button','탐사 방향 열기 →','jump');
@@ -482,11 +646,21 @@
       next.append(jump);
     }
     el('details').replaceChildren(make('span',node.kind,'tag'), make('h2',node.title), make('p',node.body), evidence, next);
+    if (node.frame) {
+      const lens = make('section'); lens.append(make('h3',explorationMethods[node.method]),make('p',node.frame,'lineage-meta'));
+      el('details').insertBefore(lens,evidence);
+    }
     if (node.own) el('details').insertBefore(make('div','내가 보탠 생각 · 목록에서 다시 찾을 수 있어.','saved-note'),evidence);
     const adjacent = new Map();
-    for (const [from,to,kind,reason] of current.edges) {
+    const relationLabels = {derived_from:'파생', contribution:'기여', contradicts:'반례', tested_by:'시도 결과', connected_to:'연결 후보', candidate:'탐사 후보', combines:'결합'};
+    for (const [from,to,kind,reason,type] of current.edges) {
       const neighbor = from===id ? to : to===id ? from : null;
-      if (neighbor && !adjacent.has(neighbor)) adjacent.set(neighbor,reason || (kind==='related' ? '비슷한 표현이나 사례가 보여. 실제로 같은 원리인지는 더 살펴봐야 해.' : kind==='open' ? '이 생각에서 아직 확인하지 않은 방향으로 이어져.' : '같은 탐사에서 나온 질문이나 관찰이야.'));
+      if (neighbor && !adjacent.has(neighbor)) {
+        const note=reason || (kind==='related' ? '비슷한 표현이나 사례가 보여. 실제로 같은 원리인지는 더 살펴봐야 해.' : kind==='open' ? '이 생각에서 아직 확인하지 않은 방향으로 이어져.' : '같은 탐사에서 나온 질문이나 관찰이야.');
+        const label=relationLabels[type] || (kind==='related' ? '연결 후보' : kind==='open' ? '탐사 후보' : '함께 보는 기록');
+        const direction=kind==='related' ? '' : from===id ? '→ ' : '← ';
+        adjacent.set(neighbor,`${direction}${label} · ${note}`);
+      }
     }
     el('relation-section').hidden = !adjacent.size;
     el('relation-heading').textContent = `왜 이어졌을까? · 연결 ${adjacent.size}개`;
@@ -498,7 +672,6 @@
         const row = make('div'); row.append(button,make('span',reason,'edge-description'));
         return row;
     }));
-    el('suggest').disabled = saved.branches.some(entry=>entry.space===activeSpace && entry.parent===id && entry.example);
     const replies = saved.replies[`${activeSpace}/${selected}`] || [];
     el('replies').hidden = !replies.length;
     el('reply-list').replaceChildren(...replies.map(reply => make('p',`${reply.kind} · ${reply.scope}\n${reply.text}`,'contribution')));
@@ -518,6 +691,9 @@
   function describeEntry() {
     const prompts = {
       '관찰한 사례':['언제, 어떤 일을 겪었어?','예: 뚜껑이 미끄러우면 수건으로 감싸서 열어.'],
+      '떠오른 생각':['아직 다듬지 않은 생각을 한 줄 남겨봐.','예: 사물을 이름 없이 설명하면 용도가 달라 보일 것 같아.'],
+      '실패한 시도':['무엇을 시도했고, 어디서 막혔어?','예: 설명을 줄였더니 빠르기는 했지만 예외 상황을 놓쳤어.'],
+      '기술이나 도구':['어떤 도구의 어떤 쓰임을 살펴보고 싶어?','예: 종이에 손으로 그린 지도는 수정한 흔적을 남겨.'],
       '반례':['네 경우엔 어떤 점이 달랐어?','예: 내 경우엔 미끄러움보다 병을 한 손으로 고정하는 게 더 어려웠어.'],
       '직접 해본 결과':['무엇을 해봤고, 무엇이 달라졌어?','예: 뚜껑을 고무로 감싸니 손이 미끄러지는 일이 줄었어.'],
       '다른 관점':['같은 일을 어떻게 다르게 봤어?','예: 사람마다 다른 요령은 각자 환경에 맞춰 적응한 흔적 같아.'],
@@ -533,8 +709,8 @@
     el('editor').dataset.mode = mode;
     el('entry-form').reset();
     el('entry-text').setCustomValidity('');
-    el('editor-title').textContent = mode === 'draft' ? '내 질문 남기기' : '이 생각 이어가기';
-    el('entry-kind').value = mode === 'draft' ? '새로운 질문' : kind;
+    el('editor-title').textContent = mode === 'draft' ? '탐사할 단서 남기기' : '이 생각 이어가기';
+    el('entry-kind').value = kind;
     describeEntry();
     el('editor').showModal();
     el('entry-text').focus();
@@ -557,15 +733,11 @@
   el('search-nodes').addEventListener('input', renderList);
   el('own-only').addEventListener('change', renderList);
   el('entry-kind').addEventListener('change', describeEntry);
-  el('new-exploration').addEventListener('click', () => openEditor('draft'));
+  document.querySelectorAll('[data-lab]').forEach(button=>button.addEventListener('click',()=>showLab(button.dataset.lab)));
   el('try-example').addEventListener('click', event => {
     event.preventDefault();
-    activeSpace = 'workarounds';
-    selected = space[activeSpace].focus;
     setView('map');
-    renderSpace();
-    showInvitation(true);
-    graph.focus(selected);
+    graph.fit();
     focusMap();
   });
   el('show-details').addEventListener('click', () => {
@@ -588,19 +760,17 @@
   el('contribute').addEventListener('click', () => openEditor('branch'));
   el('quick-ways').querySelectorAll('[data-contribution]').forEach(button => button.addEventListener('click', () => openEditor('branch',button.dataset.contribution)));
   el('suggest').addEventListener('click', () => {
-    appendBranch('정반대의 경험을 한 사람도 있을까?', '반례 찾기', true);
-    appendBranch('다른 분야에서는 비슷한 일이 어떻게 일어날까?', '다른 분야에서 보기', true);
-    appendBranch('가장 작은 시도로 무엇을 알아볼 수 있을까?', '직접 해보기', true);
-    renderSpace();
-    persist();
-    if (view==='map') graph.focus(selected);
+    const node=space[activeSpace].nodes.find(item=>item.id===selected);
+    inputContext={space:activeSpace,node:selected,text:node.title,kind:node.kind};
+    if (el('exploration-map').classList.contains('immersive')) immersive(false);
+    showLab('explore'); focusLab();
   });
   el('cancel').addEventListener('click', () => el('editor').close());
   el('entry-form').addEventListener('submit', event => {
     event.preventDefault();
     const text = el('entry-text').value.trim();
     if (!text) { el('entry-text').setCustomValidity('내용을 입력해 주세요.'); el('entry-text').reportValidity(); return; }
-    const entry = { text, kind:el('entry-kind').value, scope:el('entry-scope').value };
+    const entry = { text, kind:el('entry-kind').value };
     if (entryMode === 'draft') {
       entry.id = `draft-${Date.now()}`;
       saved.drafts.push(entry);
@@ -608,18 +778,21 @@
       activeSpace = entry.id;
       selected = 'draft';
       renderSpace();
+      inputContext={space:entry.id,node:'draft',text:entry.text,kind:entry.kind};
     } else {
-      selected = appendBranch(entry.text,entry.kind,false,entry.scope);
+      selected = appendBranch(entry.text,entry.kind);
       renderSpace();
     }
     persist();
     el('editor').close();
     showInvitation(false);
-    if (entryMode === 'draft') focusMap();
+    if (entryMode === 'draft') { showLab('explore'); focusLab(); }
     else if (view==='map') graph.focus(selected);
   });
   el('entry-text').addEventListener('input', () => el('entry-text').setCustomValidity(''));
   renderSpace();
+  showInvitation(false);
+  showLab(labMode);
 </script>
 </body>
 </html>
