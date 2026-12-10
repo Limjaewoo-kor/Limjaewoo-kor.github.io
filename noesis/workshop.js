@@ -59,7 +59,8 @@ function createWorkshop(root, bridge) {
   const timestamp=()=>new Date().toISOString();
   const uid=()=>globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   let context=bridge.context();
-  let active='encounter', shownConcept, encounterMode='', pairing, perspective={}, presets={}, currentResult, chained;
+  let active='encounter', shownConcept, encounterMode='', pairing, perspective={}, presets={}, chained;
+  const advancedTools=['archive','methods','records'];
   const workspaceSource=source=>({curated:'사전에 작성한 예시',local:'브라우저 규칙 · 미검증',user:'사용자 기록 · 독립 확인 전'}[source] || '브라우저 규칙 · 미검증');
 
   function save(collection,record) {
@@ -77,13 +78,49 @@ function createWorkshop(root, bridge) {
   }
   function setContext(next) {
     context=next || bridge.context();
-    shownConcept=undefined; pairing=undefined; perspective={}; presets={}; currentResult=undefined; chained=undefined;
+    shownConcept=undefined; pairing=undefined; perspective={}; presets={}; chained=undefined;
     show('encounter',false);
   }
-  function clearResult() { result.replaceChildren(); currentResult=undefined; }
+  function clearResult() { result.replaceChildren(); result.hidden=true; }
+
+  function continueWith(route, tool) {
+    chained=route;
+    if (tool==='perspective') perspective={};
+    if (tool==='collision') { pairing=undefined; delete presets.collision; }
+    if (tool==='archive') presets.failureRoute=route;
+    if (tool==='relay') presets.relay=route;
+    show(tool);
+  }
+
+  function followUp(route) {
+    if (!chained) return route;
+    route.parentRef=chained.savedRef;
+    const trace=[...(chained.previous?.trace || [])];
+    if (chained.previous) trace.push({title:chained.previous.title,source:chained.previous.source});
+    route.previous={title:chained.title, question:chained.question, source:chained.source,
+      methods:chained.methodIds || [chained.method], frame:chained.frame,trace:trace.slice(-8)};
+    return route;
+  }
+
+  function methodReview(record) {
+    const review=make('details',undefined,'work-card work-review');
+    review.append(make('summary','방법을 평가할 관찰 남기기'));
+    const change=input('어떤 관점이나 질문이 실제로 달라졌나요?',{value:record.review?.change || ''});
+    const limit=input('통하지 않은 조건이나 한계',{value:record.review?.limit || ''});
+    const next=select('후속 탐사 상태',{pending:'아직 판단하지 않음',planned:'다음 시도를 정함',tried:'이어 해봄',paused:'보류함'},record.review?.next || 'pending');
+    review.append(form(()=>{
+      record.review={change:change.control.value.trim(),limit:limit.control.value.trim(),next:next.control.value};
+      bridge.persist(); notice.textContent='방법의 관찰과 후속 상태를 남겼어요.';
+    },'관찰 저장',[change.box,limit.box,next.box]));
+    return review;
+  }
+
   function display(route) {
-    currentResult=route;
     result.replaceChildren(make('p',`${workspaceSource(route.source)} · ${route.status}`,'work-provenance'),make('h4',route.title));
+    if (route.previous) {
+      result.append(info('이어받은 탐사 질문',route.previous.question));
+      if (route.previous.trace?.length) result.append(info('앞선 탐사 순서',route.previous.trace.map(item=>item.title).concat(route.previous.title).join(' → ')));
+    }
     if (route.fact) {
       const compare=group();
       compare.append(info('그대로 둔 설정',route.fact),info('기존 해석',route.baseline));
@@ -116,10 +153,16 @@ function createWorkshop(root, bridge) {
     const resultActions=actions(
       button('지도에 연결',()=>saveRoute(route),true),
       button('새 단서로 분기',()=>saveRoute(route,'branch')),
-      button('첫걸음·전달 기록',()=>{presets.relay=route;show('relay');}),
-      button('다른 방법 이어 적용',()=>{chained=route; show('methods');})
+      button('첫걸음·전달 기록',()=>continueWith(route,'relay')),
+      button('다른 눈으로 보기',()=>continueWith(route,'perspective')),
+      button('다른 지식과 연결하기',()=>continueWith(route,'collision'))
     );
     result.append(resultActions);
+    const next=make('details',undefined,'work-next');
+    next.append(make('summary','반례를 남기거나 방법 더 써보기'),actions(
+      button('반례·실패 남기기',()=>continueWith(route,'archive')),
+      button('다른 방법 이어 적용',()=>continueWith(route,'methods'))));
+    result.append(next);
     result.hidden=false;
     result.querySelector('h4').tabIndex=-1;
     result.querySelector('h4').focus();
@@ -130,12 +173,14 @@ function createWorkshop(root, bridge) {
     const ref=bridge.add(context,finalRoute,destination);
     if (!ref) { notice.textContent='현재 지도에 기록할 위치를 찾지 못했어요.'; return; }
     route.savedRef=ref;
-    save('runs',{title:route.title,question:route.question,next:route.next,type:route.type,status:route.status,
-      source:route.source, methods:route.methodIds || [route.method],methodVersions:route.methodVersions, ref,
+    const methods=(route.methodIds || [route.method]).filter(Boolean);
+    const run=save('runs',{title:route.title,question:route.question,next:route.next,type:route.type,status:route.status,
+      source:route.source,seedId:finalRoute.seedId,frame:route.frame,limits:route.limits,methods,
+      methodVersions:route.methodVersions || methods.map(id=>[id,byId(methodNotes,id)?.version || 1]),ref,
       parents:[finalRoute.parentRef || {space:context.space,node:context.node,title:context.title},...(route.combinesWith || [])],
       failureId:route.failureId, perspective:route.perspective, previous:finalRoute.previous});
     notice.textContent=destination==='branch'?'새 단서로 분기하고 원래 탐사와의 관계를 남겼어요.':'현재 단서에 연결했어요.';
-    result.append(actions(button('지도에서 확인',()=>bridge.openRecord(ref)),button('이 기록에서 계속',()=>setContext(bridge.fromRef(ref)))));
+    result.append(actions(button('지도에서 확인',()=>bridge.openRecord(ref)),button('이 기록에서 계속',()=>setContext(bridge.fromRef(ref)))),methodReview(run));
   }
 
   function renderEncounter(container) {
@@ -150,11 +195,13 @@ function createWorkshop(root, bridge) {
       panel.querySelector('.work-concept h4')?.focus();
     };
     const control=group(); control.append(strategy.box,encounter.box);
-    container.append(make('p','관심사 밖의 분야도 만날 수 있도록 이미 본 개념과 분야의 반복을 줄여요.'),control,actions(button('지식 하나 만나기',()=>{
+    const preferences=make('details',undefined,'work-next');
+    preferences.append(make('summary','만나는 방식 고르기'),control);
+    container.append(make('p','관심사 밖의 분야도 만날 수 있도록 이미 본 개념과 분야의 반복을 줄여요.'),actions(button('지식 하나 만나기',()=>{
       const mode=encounter.control.value || strategyMode(state.strategy,state.meetings);
       const concept=chooseEncounter(context.seed || context,mode,state.meetings);
       if (concept) showConcept(concept,mode);
-    },true)));
+    },true)),preferences);
     if (presets.concept) {
       const ready=byId(knowledge,presets.concept);
       container.append(actions(button(ready.title+' 만나기',()=>{delete presets.concept;showConcept(ready,'distant');})));
@@ -168,11 +215,15 @@ function createWorkshop(root, bridge) {
       make('p',encounterReason[encounterMode]),info('핵심 원리',shownConcept.principle),
       info('적용할 조건',shownConcept.applies), info('해석의 한계',shownConcept.limit),
       info('비교할 구조',shownConcept.traits.join(' · ')),
-      actions(button('현재 단서와 충돌시키기',connect,true),...related.map(seed=>button(seed.title+' 열기',()=>setContext(bridge.fromSeed(seed.id))))));
+      actions(button('현재 단서와 연결해 보기',connect,true),button('이 지식으로 관점 바꾸기',()=>continueWith({title:shownConcept.title,
+        question:shownConcept.principle,frame:shownConcept.applies,source:'curated',method:'perspective'},'perspective')),
+        ...related.map(seed=>button(seed.title+' 열기',()=>setContext(bridge.fromSeed(seed.id))))));
     container.append(card);
   }
   function renderPerspective(container) {
     const controls=group();
+    const more=make('details',undefined,'work-next');
+    const extra=group(); more.append(make('summary','공간·크기·목적 등 다른 조건 보기'),extra);
     if (presets.dimension) controls.append(make('p',`미탐사 조건 · ${perspectiveOptions[presets.dimension][0]}`,'work-provenance'));
     const dimensions=Object.entries(perspectiveOptions);
     for (const [dimension,[label,values]] of dimensions) {
@@ -182,26 +233,30 @@ function createWorkshop(root, bridge) {
         else delete perspective[dimension];
         clearResult();
       });
-      controls.append(choice.box);
+      const basic=['observer','sense','time'].includes(dimension) || presets.dimension===dimension;
+      (basic ? controls : extra).append(choice.box);
     }
-    container.append(make('p','조건을 하나씩 바꾸면 관찰을 비교하기 쉬워요. 여러 값을 고르면 조합에서 무엇을 비교할지 제안해요.'),controls,
+    more.open=Object.keys(perspective).some(dimension=>!['observer','sense','time'].includes(dimension));
+    container.append(make('p','조건을 하나만 바꿔도 같은 장면에서 새로운 질문을 발견할 수 있어요.'),controls,more,
       actions(button('기존 해석과 비교',()=>{
-        const route=transformPerspective(context.seed || context,{...perspective});
+        const subject=chained ? {id:'previous-result',title:chained.question,observation:chained.frame} : context.seed || context;
+        const route=transformPerspective(subject,{...perspective});
         if (!route) {notice.textContent='바꿔 볼 조건을 하나 이상 골라 주세요.'; return;}
         notice.textContent='';
         save('views',{values:route.perspective});
-        display(route);
+        display(followUp(route));
       },true)));
-    if (presets.dimension) controls.querySelectorAll('select')[dimensions.findIndex(([id])=>id===presets.dimension)].focus();
+    if (presets.dimension) container.querySelectorAll('select').forEach(control=>{if(control.getAttribute('aria-label')===perspectiveOptions[presets.dimension][0])control.focus();});
   }
   function collisionItems() {
     const items=[bridge.describe(context),...knowledge,...bridge.seeds.filter(seed=>seed.id!==context.id).map(seed=>bridge.describe(bridge.fromSeed(seed.id))),
       ...bridge.records().filter(item=>item.id!==context.id).map(bridge.describe)];
+    if (chained) items.unshift({id:'previous-result',title:chained.question,principle:chained.frame,applies:chained.next,traits:[],ref:chained.savedRef});
     return [...new Map(items.map(item=>[item.id,item])).values()];
   }
   function renderCollision(container) {
     const items=collisionItems(), choices=options(items);
-    const a=select('첫 대상',choices,pairing?.[0] || context.id);
+    const a=select('첫 대상',choices,pairing?.[0] || (chained?'previous-result':context.id));
     const b=select('둘째 대상',choices,pairing?.[1] || presets.collision || 'reward');
     const mode=select('비교 방식',Object.fromEntries(Object.entries(collisionModes).map(([id,[name]])=>[id,name])),pairing?.[2] || 'principle');
     const third=select('셋째 대상',choices,pairing?.[3],'추가하지 않기');
@@ -215,7 +270,7 @@ function createWorkshop(root, bridge) {
       notice.textContent='';
       pairing=picked;
       save('pairings',{signature:[picked[0],picked[1],picked[3]].filter(Boolean).sort().join('/'),mode:picked[2]});
-      display(route);
+      display(followUp(route));
     };
     for (const control of [a.control,b.control,mode.control,third.control]) control.addEventListener('change',clearResult);
     container.append(make('p','단서, 개념, 내가 남긴 기록을 비교할 수 있어요. 공통 원리가 확인되지 않으면 연결 후보로 보존해요.'),row,advanced,
@@ -265,8 +320,11 @@ function createWorkshop(root, bridge) {
       display(route);
     },'실패에서 새 경로 만들기',[how.box,condition.box]));
     const add=make('details',undefined,'work-card');
+    const source=presets.failureRoute;
+    add.open=Boolean(source);
     add.append(make('summary','반례 또는 실패 기록 추가'));
-    const fields=Object.fromEntries(Object.entries(failureFields).map(([key,label])=>[key,input(label,{required:key==='hypothesis'})]));
+    const previousValues=source ? {hypothesis:source.question,background:source.title,assumption:source.frame} : {};
+    const fields=Object.fromEntries(Object.entries(failureFields).map(([key,label])=>[key,input(label,{required:key==='hypothesis',value:previousValues[key]})]));
     const kind=select('기록 상태',failures);
     const fieldGrid=group(); fieldGrid.append(...Object.values(fields).map(item=>item.box));
     add.append(form(()=>{
@@ -275,10 +333,12 @@ function createWorkshop(root, bridge) {
       const route={title:values.hypothesis, question:values.result || values.hypothesis, frame:values.condition || '조건 미확인',
         next:values.requirement || '기록된 조건과 결과를 검토하고 다시 확인할 조건을 찾아요.', source:'user',
         status:failures[kind.control.value], type:kind.control.value==='counterexample'?'contradicts':'tested_by', method:'value'};
-      const ref=bridge.add(context,route);
-      const newRecord=save('failures',{...values,kind:kind.control.value,type:route.type,seedId:context.seed?.id,source:'사용자가 남긴 기록 · 독립 확인 전',ref});
+      const ref=bridge.add(context,source ? followUp(route) : route);
+      if (!ref) {notice.textContent='기록을 연결할 단서를 찾지 못했어요.';return;}
+      const newRecord=save('failures',{...values,kind:kind.control.value,type:route.type,seedId:context.seed?.id,source:'사용자가 남긴 기록 · 독립 확인 전',ref,previous:route.previous});
       if (kind.control.value==='counterexample') save('observations',{type:'counterexample',ref});
       presets.failureId=newRecord.id;
+      delete presets.failureRoute;
       render();
       notice.textContent='원래 가설은 보존하고 실패 기록을 연결했어요.';
     },'실패 기록 보존',[kind.box,fieldGrid]));
@@ -306,11 +366,7 @@ function createWorkshop(root, bridge) {
       const subject=chained ? {title:chained.question}:context;
       const route=applyMethods(subject,[first.control.value,second.control.value]);
       if (!route) return;
-      route.parentRef=chained?.savedRef;
-      if (chained && !route.parentRef) {
-        route.previous={title:chained.title,question:chained.question,source:chained.source,methods:chained.methodIds};
-      }
-      display(route);
+      display(followUp(route));
     },true),button('적용 공백 보기',()=>show('frontier'))));
     const proposal=make('details',undefined,'work-card');
     proposal.append(make('summary','방법의 한계 기록 또는 변형 제안'));
@@ -375,6 +431,12 @@ function createWorkshop(root, bridge) {
       if (record.inspiredBy) article.append(info('참고한 탐사',record.inspiredBy.title+' · '+workspaceSource(record.inspiredBy.source)));
       if (record.need) article.append(info('필요한 기여',record.need));
       if (record.next) article.append(info('첫걸음',record.next));
+      if (record.previous) article.append(info('이어받은 질문',record.previous.question));
+      if (record.frame) article.append(info('변경한 조건',record.frame));
+      if (record.methods?.length) {
+        const versions=new Map((record.methodVersions || []).filter(Array.isArray));
+        article.append(info('적용 방법',record.methods.map(id=>`${byId(methodNotes,id)?.title || id}${versions.has(id)?' v'+versions.get(id):''}`).join(' → ')),methodReview(record));
+      }
       if (record.ref) article.append(actions(button('지도에서 보기',()=>bridge.openRecord(record.ref)),
         button('여기서 이어가기',()=>setContext(bridge.fromRef(record.ref)))));
       if (record.ref) {
@@ -424,6 +486,11 @@ function createWorkshop(root, bridge) {
   }
 
   const nav=make('nav',undefined,'work-tabs'); nav.setAttribute('aria-label','탐사 도구');
+  const basicNav=actions();
+  const advanced=make('details',undefined,'work-next work-advanced');
+  const advancedNav=actions();
+  advanced.append(make('summary','실패·탐사 방법·내 기록 보기'),advancedNav);
+  nav.append(basicNav,advanced);
   const heading=make('div',undefined,'work-context');
   const panel=make('div',undefined,'work-panel');
   const notice=make('p',undefined,'work-notice'); notice.setAttribute('role','status');
@@ -431,7 +498,7 @@ function createWorkshop(root, bridge) {
   const handlers={encounter:renderEncounter,perspective:renderPerspective,collision:renderCollision,frontier:renderFrontier,
     archive:renderArchive,methods:renderMethods,relay:renderRelay,records:renderRecords};
   function render() {
-    result.hidden=true; clearResult(); notice.textContent='';
+    clearResult(); notice.textContent='';
     const available=[...bridge.seeds.map(seed=>bridge.fromSeed(seed.id)),...bridge.records()];
     const picker=select('현재 탐사 단서',options(available),context.id);
     if (!available.some(item=>item.id===context.id)) {
@@ -441,11 +508,16 @@ function createWorkshop(root, bridge) {
     heading.replaceChildren(picker.box,make('p',context.observation || '내가 남긴 기록에서 다시 시작해요.'),
       make('small','로컬 탐사 · 사전 예시와 브라우저 규칙으로 동작합니다.'),
       actions(button('내 단서 남기기',bridge.newSeed)));
-    nav.replaceChildren(...Object.entries(tools).map(([key,title])=>{
-      const item=button(title,()=>show(key)); item.setAttribute('aria-pressed',String(active===key)); return item;
-    }));
+    const toolButton=([key,title])=>{
+      const item=button(title,()=>{chained=undefined;delete presets.failureRoute;delete presets.relay;pairing=undefined;show(key);});
+      item.setAttribute('aria-pressed',String(active===key)); return item;
+    };
+    basicNav.replaceChildren(...Object.entries(tools).filter(([key])=>!advancedTools.includes(key)).map(toolButton));
+    advancedNav.replaceChildren(...advancedTools.map(key=>toolButton([key,tools[key]])));
+    if (advancedTools.includes(active)) advanced.open=true;
     const title=make('h3',tools[active]); title.tabIndex=-1;
     panel.replaceChildren(title);
+    if (chained) panel.append(info('이전 결과에서 이어가기',chained.question));
     handlers[active](panel);
   }
   root.append(heading,nav,panel,notice,result);

@@ -10,6 +10,10 @@
 .work-tabs { margin:1rem 0; border-bottom:1px solid #4a3b5e; padding-bottom:.85rem; }
 .work-tabs button { min-height:38px; border-color:#554567; background:#211c32; color:#e3d3f5; }
 .work-tabs button[aria-pressed=true] { background:#4d376b; border-color:#b59ad6; color:#fff; }
+.work-tabs .work-advanced { flex-basis:100%; }
+.work-next summary,.work-review summary { cursor:pointer; color:#e0bcf2; font-size:.88rem; }
+.work-next > .work-actions,.work-next > .work-grid,.work-review { margin-top:.6rem; }
+.work-result .work-next { margin-top:.7rem; }
 .work-panel { display:grid; gap:.75rem; }
 .work-panel > h3 { margin:0; font-size:1.27rem; }
 .work-panel h3:focus,.work-result h4:focus,.work-concept h4:focus { outline:none; }

@@ -304,7 +304,7 @@
       <div class="hero-actions"><a class="btn primary" href="#workshop">탐사 시작하기 <span aria-hidden="true">↓</span></a><a class="btn secondary" id="try-example" href="#exploration-map">탐사 지도 보기</a></div>
     </section>
     <section class="lab workshop" id="workshop" aria-labelledby="workshop-title">
-      <div class="work-head"><h2 id="workshop-title">탐사 작업 공간</h2><p>단서와 결과를 잇고, 실제로 해 볼 첫걸음을 남겨요.</p></div>
+      <div class="work-head"><h2 id="workshop-title">생각 이어가기</h2><p>지식을 하나 만나거나, 지금 보는 조건을 하나 바꿔봐요.</p></div>
       <div id="workshop-root"></div>
     </section>
     <details class="lab starter-library" id="starter-library">
@@ -1070,6 +1070,17 @@
     add:workshopRecord,persist,openRecord:ref=>enterRecord(ref.space,ref.node),exportRecords,importRecords,
     newSeed:()=>openEditor('draft'),removeRecord:removeOwnRecord
   });
+  const requestedSeed=new URLSearchParams(location.search).get('seed');
+  if (seedsById.has(requestedSeed)) {
+    seedIndex=explorationSeeds.indexOf(seedsById.get(requestedSeed));
+    const seed=seedContext(requestedSeed);
+    el('starter-library').open=true;
+    showLab('discover');
+    workshop.setContext(seed);
+    activeSpace=seed.space;
+    selected=seed.node;
+    renderSpace();
+  }
 </script>
 </body>
 </html>
